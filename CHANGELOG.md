@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.1] - 2026-12-26
+
+### Fixed
+
+- The Quick Start sample now includes **Normal speed**. Pause with **Time scale** and resume from the Editor or the running game.
+- The English and Russian guides explain the sample controls and the Unity package signature warning for OpenUPM.
+
 ## [1.0.0] - 2026-12-26
 
 ### Added

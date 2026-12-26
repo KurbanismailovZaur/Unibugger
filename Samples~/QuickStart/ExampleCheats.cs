@@ -33,7 +33,10 @@ namespace Unibugger.Samples
             set => Time.timeScale = value;
         }
 
-        [Cheat("Report sample error", Group = "World", Order = 2, Confirm = true)]
+        [Cheat("Normal speed", Group = "World", Order = 2)]
+        private static void Resume() => Scale = 1;
+
+        [Cheat("Report sample error", Group = "World", Order = 3, Confirm = true)]
         private static void ReportError() => Debug.LogError("Unibugger sample error");
     }
 }

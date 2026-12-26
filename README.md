@@ -9,18 +9,20 @@ Read Unity logs and change game values on a phone. Triple-tap a corner or the mi
   <img src="Documentation~/Images/Cheats.png" alt="Change inventory, player options and world settings" width="245">
 </p>
 
-## Install Unibugger 1.0.0
+## Install Unibugger 1.0.1
 
 Requires **Unity 6.7 (6000.7.0f1) or later**. Choose one installation method.
 
-- **Git** — In Package Manager, select **Install package from git URL** and paste `https://github.com/KurbanismailovZaur/Unibugger.git#v1.0.0`.
-- **OpenUPM** — With `com.codomaster.unibugger` in the OpenUPM registry scopes, install the package by name. With the CLI, run `openupm add com.codomaster.unibugger@1.0.0`.
+- **Git** — In Package Manager, select **Install package from git URL** and paste `https://github.com/KurbanismailovZaur/Unibugger.git#v1.0.1`.
+- **OpenUPM** — With `com.codomaster.unibugger` in the OpenUPM registry scopes, install the package by name. With the CLI, run `openupm add com.codomaster.unibugger@1.0.1`.
 
 Unity installs the UI Toolkit module and Mono.Cecil. If you use assembly definitions, reference `Unibugger`. No scene changes are required.
 
+Unity may show **Missing Signature** for the unsigned OpenUPM archive. Check the registry, package name and version against the [GitHub release](https://github.com/KurbanismailovZaur/Unibugger/releases/tag/v1.0.1).
+
 ## Try it
 
-Save this as `Assets/GameCheats.cs` or import **Quick Start** from the Samples tab in Package Manager.
+Save this example as `Assets/GameCheats.cs`.
 
 ```csharp
 using Unibugger;
@@ -43,6 +45,8 @@ public static class GameCheats
 1. Enter Play Mode. Tap or click the **top-left corner** three times and open **Cheats**.
 2. Drag **Time scale** to zero.
 3. Choose **Window → Unibugger → Cheats**. Press **Normal speed** and watch the slider return to one.
+
+To try the same controls without writing code, import **Quick Start** from the Samples tab in Package Manager. Look for **Time scale** and **Normal speed** under **World**. In Play Mode, click **Add 50 coins** in the Editor and check that **Coins** changes from 100 to 150 in the Game view.
 
 ## Controls
 

@@ -1,14 +1,14 @@
-# Unibugger 1.0.0
+# Unibugger 1.0.1
 
 [Русский](Guide.ru.md) · [Notion](https://app.notion.com/p/mashabela/Unibugger-441b35befbee801b93d7f17d05608ce9)
 
-Unibugger 1.0.0 adds two tabs to your Unity game. Use **Logs** to see what happened on a device and **Cheats** to change the running game. The Editor window uses the same values and actions.
+Unibugger 1.0.1 adds two tabs to your Unity game. Use **Logs** to see what happened on a device and **Cheats** to change the running game. The Editor window uses the same values and actions.
 
 [GitHub](https://github.com/KurbanismailovZaur/Unibugger) · [OpenUPM](https://openupm.com/packages/com.codomaster.unibugger/)
 
 ## Quick start
 
-1. Install the package in Unity 6.7 (6000.7.0f1) or later. For a Git installation open Window → Package Management → Package Manager, select Install package from git URL and paste `https://github.com/KurbanismailovZaur/Unibugger.git#v1.0.0`.
+1. Install the package in Unity 6.7 (6000.7.0f1) or later. For a Git installation open Window → Package Management → Package Manager, select Install package from git URL and paste `https://github.com/KurbanismailovZaur/Unibugger.git#v1.0.1`.
 2. Save this example as `Assets/GameCheats.cs`. If your code uses an assembly definition, add a reference to `Unibugger`.
 3. Enter Play Mode. Triple-tap the top-left corner of the safe area or click it three times. Select **Cheats** and set **Time scale** to 0.
 4. Choose Window → Unibugger → Cheats and click **Normal speed**. The running game resumes at 1. Both panels reflect the change.
@@ -31,7 +31,7 @@ public static class GameCheats
 }
 ```
 
-You can also import the **Quick Start** sample in Package Manager. It adds example controls without requiring a scene or a prefab. Try either example on its own.
+To try the same controls without writing code, import **Quick Start** from the Samples tab in Package Manager. Look for **Time scale** and **Normal speed** under **World**. In Play Mode, click **Add 50 coins** in the Editor and check that **Coins** changes from 100 to 150 in the Game view.
 
 ## Install with OpenUPM
 
@@ -39,13 +39,15 @@ Use one installation method per project. If you already installed the Git tag, r
 
 1. Open Edit → Project Settings → Package Manager → Scoped Registries.
 2. Add **OpenUPM**, set URL to `https://package.openupm.com` and add the scope `com.codomaster.unibugger`. If that registry already exists, extend its scopes.
-3. In Package Manager select Install package by name. Enter `com.codomaster.unibugger` and `1.0.0`.
+3. In Package Manager select Install package by name. Enter `com.codomaster.unibugger` and `1.0.1`.
 
 With the OpenUPM CLI, run this from your project directory.
 
 ```sh
-openupm add com.codomaster.unibugger@1.0.0
+openupm add com.codomaster.unibugger@1.0.1
 ```
+
+Unity may show **Missing Signature** for the OpenUPM download of version 1.0.1. This release has no Unity package signature. Verify the registry, package name and version against the [release on GitHub](https://github.com/KurbanismailovZaur/Unibugger/releases/tag/v1.0.1). If you prefer to review the source first, use the Git URL from Quick Start with the `v1.0.1` tag.
 
 Unity installs the UI Toolkit module and Mono.Cecil. The Editor uses Cecil for managed stripping. Reference only `Unibugger` from your own assembly definitions.
 

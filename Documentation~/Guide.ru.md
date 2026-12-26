@@ -1,14 +1,14 @@
-# Unibugger 1.0.0
+# Unibugger 1.0.1
 
 [English](Guide.en.md) · [Notion](https://app.notion.com/p/mashabela/Unibugger-441b35befbee801b93d7f17d05608ce9)
 
-Unibugger 1.0.0 добавляет в игру две вкладки. В **Logs** можно прочитать журнал на устройстве, в **Cheats** — изменить состояние игры. В окне редактора доступны те же значения и команды.
+Unibugger 1.0.1 добавляет в игру две вкладки. В **Logs** можно прочитать журнал на устройстве, в **Cheats** — изменить состояние игры. В окне редактора доступны те же значения и команды.
 
 [GitHub](https://github.com/KurbanismailovZaur/Unibugger) · [OpenUPM](https://openupm.com/packages/com.codomaster.unibugger/)
 
 ## Быстрый старт
 
-1. Установите пакет в Unity 6.7 (6000.7.0f1) или новее. Для установки через Git откройте Window → Package Management → Package Manager, выберите Install package from git URL и вставьте `https://github.com/KurbanismailovZaur/Unibugger.git#v1.0.0`.
+1. Установите пакет в Unity 6.7 (6000.7.0f1) или новее. Для установки через Git откройте Window → Package Management → Package Manager, выберите Install package from git URL и вставьте `https://github.com/KurbanismailovZaur/Unibugger.git#v1.0.1`.
 2. Сохраните пример в `Assets/GameCheats.cs`. Если у вашего кода есть файл определения сборки, добавьте ссылку на `Unibugger`.
 3. Перейдите в Play Mode. Трижды коснитесь левого верхнего угла безопасной области экрана или трижды щёлкните мышью. Откройте **Cheats** и установите **Time scale** в 0.
 4. Выберите Window → Unibugger → Cheats и нажмите **Normal speed**. Игра продолжится со скоростью 1. Новое значение появится в обеих панелях.
@@ -31,7 +31,7 @@ public static class GameCheats
 }
 ```
 
-Вместо этого кода можно импортировать пример **Quick Start** в Package Manager. Он добавит готовые читы. Менять сцену и создавать префаб не нужно.
+Чтобы проверить те же действия без кода, импортируйте **Quick Start** на вкладке Samples в Package Manager. В разделе **World** появятся **Time scale** и **Normal speed**. В Play Mode нажмите **Add 50 coins** в редакторе и проверьте, что в игре значение **Coins** изменилось со 100 до 150.
 
 ## Установка через OpenUPM
 
@@ -39,13 +39,15 @@ public static class GameCheats
 
 1. Откройте Edit → Project Settings → Package Manager → Scoped Registries.
 2. Добавьте **OpenUPM** с адресом `https://package.openupm.com` и областью `com.codomaster.unibugger`. Если реестр уже добавлен, расширьте список областей.
-3. В Package Manager выберите Install package by name. Введите `com.codomaster.unibugger` и версию `1.0.0`.
+3. В Package Manager выберите Install package by name. Введите `com.codomaster.unibugger` и версию `1.0.1`.
 
 При установленном OpenUPM CLI достаточно выполнить команду из каталога проекта.
 
 ```sh
-openupm add com.codomaster.unibugger@1.0.0
+openupm add com.codomaster.unibugger@1.0.1
 ```
+
+При установке версии 1.0.1 из OpenUPM Unity может показать **Missing Signature**. У этого выпуска нет цифровой подписи Unity. Сверьте адрес реестра, имя пакета и версию с [релизом на GitHub](https://github.com/KurbanismailovZaur/Unibugger/releases/tag/v1.0.1). Если хотите сначала изучить исходники, используйте Git-ссылку на тег `v1.0.1` из раздела «Быстрый старт».
 
 Unity установит модуль UI Toolkit и Mono.Cecil. Редактор использует Cecil при подготовке к удалению неиспользуемого кода. В своих файлах определения сборок добавляйте ссылку только на `Unibugger`.
 
