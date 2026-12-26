@@ -1,0 +1,15 @@
+{
+    "name": "Unibugger.Editor.Tests",
+    "rootNamespace": "Unibugger.Tests",
+    "references": [
+        "Unibugger",
+        "Unibugger.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ],
+    "autoReferenced": false
+}

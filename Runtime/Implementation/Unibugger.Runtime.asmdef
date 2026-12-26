@@ -1,0 +1,6 @@
+{
+    "name": "Unibugger.Runtime",
+    "rootNamespace": "Unibugger",
+    "references": ["Unibugger"],
+    "autoReferenced": false
+}

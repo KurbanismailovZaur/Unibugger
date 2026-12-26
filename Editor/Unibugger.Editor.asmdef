@@ -1,0 +1,8 @@
+{
+    "name": "Unibugger.Editor",
+    "rootNamespace": "Unibugger.Editor",
+    "references": ["Unibugger", "Unibugger.Runtime"],
+    "includePlatforms": ["Editor"],
+    "overrideReferences": true,
+    "precompiledReferences": ["Mono.Cecil.dll"]
+}
