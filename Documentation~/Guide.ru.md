@@ -1,14 +1,14 @@
-# Unibugger 1.0.1
+# Unibugger 1.1.0
 
 [English](Guide.en.md) · [Notion](https://app.notion.com/p/mashabela/Unibugger-441b35befbee801b93d7f17d05608ce9)
 
-Unibugger 1.0.1 добавляет в игру две вкладки. В **Logs** можно прочитать журнал на устройстве, в **Cheats** — изменить состояние игры. В окне редактора доступны те же значения и команды.
+Unibugger 1.1.0 добавляет в игру две основные вкладки и дополнительную **Remote Configs**. В **Logs** можно прочитать журнал на устройстве, в **Cheats** — изменить состояние игры. В окне редактора доступны те же значения и команды.
 
 [GitHub](https://github.com/KurbanismailovZaur/Unibugger) · [OpenUPM](https://openupm.com/packages/com.codomaster.unibugger/)
 
 ## Быстрый старт
 
-1. Установите пакет в Unity 6.7 (6000.7.0f1) или новее. Для установки через Git откройте Window → Package Management → Package Manager, выберите Install package from git URL и вставьте `https://github.com/KurbanismailovZaur/Unibugger.git#v1.0.1`.
+1. Установите пакет в Unity 6.7 (6000.7.0f1) или новее. Для установки через Git откройте Window → Package Management → Package Manager, выберите Install package from git URL и вставьте `https://github.com/KurbanismailovZaur/Unibugger.git#main`.
 2. Сохраните пример в `Assets/GameCheats.cs`. Если у вашего кода есть файл определения сборки, добавьте ссылку на `Unibugger`.
 3. Перейдите в Play Mode. Трижды коснитесь левого верхнего угла безопасной области экрана или трижды щёлкните мышью. Откройте **Cheats** и установите **Time scale** в 0.
 4. Выберите Window → Unibugger → Cheats и нажмите **Normal speed**. Игра продолжится со скоростью 1. Новое значение появится в обеих панелях.
@@ -35,19 +35,19 @@ public static class GameCheats
 
 ## Установка через OpenUPM
 
-Выберите один способ установки. Если пакет уже подключён по тегу Git, перед переходом на реестр удалите эту зависимость.
+Дождитесь появления версии 1.1.0 в реестре. Если пакет уже подключён через Git, перед переходом на реестр удалите эту зависимость.
 
 1. Откройте Edit → Project Settings → Package Manager → Scoped Registries.
 2. Добавьте **OpenUPM** с адресом `https://package.openupm.com` и областью `com.codomaster.unibugger`. Если реестр уже добавлен, расширьте список областей.
-3. В Package Manager выберите Install package by name. Введите `com.codomaster.unibugger` и версию `1.0.1`.
+3. В Package Manager выберите Install package by name. Введите `com.codomaster.unibugger` и версию `1.1.0`.
 
 При установленном OpenUPM CLI достаточно выполнить команду из каталога проекта.
 
 ```sh
-openupm add com.codomaster.unibugger@1.0.1
+openupm add com.codomaster.unibugger@1.1.0
 ```
 
-При установке версии 1.0.1 из OpenUPM Unity может показать **Missing Signature**. У этого выпуска нет цифровой подписи Unity. Сверьте адрес реестра, имя пакета и версию с [релизом на GitHub](https://github.com/KurbanismailovZaur/Unibugger/releases/tag/v1.0.1). Если хотите сначала изучить исходники, используйте Git-ссылку на тег `v1.0.1` из раздела «Быстрый старт».
+При установке версии 1.1.0 из OpenUPM Unity может показать **Missing Signature**. У этого выпуска нет цифровой подписи Unity. Сверьте адрес реестра, имя пакета и версию с [манифестом пакета](../package.json). Чтобы закрепить коммит, замените `main` его хешем в ссылке для установки через Git.
 
 Unity установит модуль UI Toolkit и Mono.Cecil. Редактор использует Cecil при подготовке к удалению неиспользуемого кода. В своих файлах определения сборок добавляйте ссылку только на `Unibugger`.
 
@@ -144,6 +144,24 @@ public sealed class PlayerTools : MonoBehaviour
 Откройте **Window → Unibugger → Cheats**. В Play Mode это окно и Game view управляют одним запущенным экземпляром игры в редакторе. Сетевого подключения к телефону нет. У отдельной сборки своя локальная панель.
 
 Вне Play Mode статические читы по умолчанию заблокированы. Добавляйте `EditMode = true` только для безопасных действий в Edit Mode. Если они меняют ассеты или сцены, предусмотрите Undo в редакторском коде.
+
+## Remote Configs
+
+Для [Unifetch](https://github.com/KurbanismailovZaur/Unifetch) используйте `configs.RegisterWithUnibugger()` из сборки `Unifetch.Unibugger`. Освободите полученную регистрацию перед завершением работы клиента.
+
+В Play Mode или в сборке с включённой панелью зарегистрируйте один экземпляр [IRemoteConfigs](../Runtime/IRemoteConfigs.cs) в главном потоке после запуска. Для компонента используйте `OnEnable` и `OnDisable`.
+
+```csharp
+void Connect(Unibugger.IRemoteConfigs source) => Unibugger.DebugPanel.RegisterRemoteConfigs(source);
+void Disconnect(Unibugger.IRemoteConfigs source) => Unibugger.DebugPanel.UnregisterRemoteConfigs(source);
+```
+
+Повторная регистрация заменяет источник. Снятие старого экземпляра с регистрации оставляет новый на месте. Без источника вкладка скрыта. В игре её можно открыть через `DebugPanel.OpenRemoteConfigs()`, в редакторе — в **Window → Unibugger → Cheats**.
+
+- В `Entries` передайте по одной записи `RemoteConfigEntry` на ключ, включая ключи, которые есть только на сервере. Отсутствующее значение обозначьте `null`, пустую строку — `""`. Источник вычисляет **Effective**, применяя поверх локальных значений полученные, затем ручные переопределения.
+- После каждого изменения, включая статус и параметры запуска, вызывайте `changed` в главном потоке. Обе панели обновятся. За проверку значений, сохранение, кеш и поведение при запуске отвечает подключённая система.
+- Выберите **Effective**, **Local**, **Fetched** или **Overrides**. Поиск учитывает ключ, тип и значение выбранного слоя без учёта регистра. Нажмите на ключ, чтобы сравнить все значения. Введите новое и нажмите **Apply**. При отказе `TryOverride` должен объяснить причину и сохранить прежнее значение. **Remove override** снимает переопределение.
+- В **Manage** переключатель **Local only next launch** поручает источнику очистить полученный кеш и пропустить загрузку на один запуск. Кнопки **Clear fetched cache** и **Clear all overrides** сбрасывают кеш и ручные значения по отдельности сразу после подтверждения. Сброс затрагивает все ключи, включая скрытые фильтром.
 
 ## Ввод в игре
 

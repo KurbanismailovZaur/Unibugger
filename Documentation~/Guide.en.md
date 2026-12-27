@@ -1,14 +1,14 @@
-# Unibugger 1.0.1
+# Unibugger 1.1.0
 
 [Русский](Guide.ru.md) · [Notion](https://app.notion.com/p/mashabela/Unibugger-441b35befbee801b93d7f17d05608ce9)
 
-Unibugger 1.0.1 adds two tabs to your Unity game. Use **Logs** to see what happened on a device and **Cheats** to change the running game. The Editor window uses the same values and actions.
+Unibugger 1.1.0 adds two built-in tabs and an optional **Remote Configs** tab to your Unity game. Use **Logs** to see what happened on a device and **Cheats** to change the running game. The Editor window uses the same values and actions.
 
 [GitHub](https://github.com/KurbanismailovZaur/Unibugger) · [OpenUPM](https://openupm.com/packages/com.codomaster.unibugger/)
 
 ## Quick start
 
-1. Install the package in Unity 6.7 (6000.7.0f1) or later. For a Git installation open Window → Package Management → Package Manager, select Install package from git URL and paste `https://github.com/KurbanismailovZaur/Unibugger.git#v1.0.1`.
+1. Install the package in Unity 6.7 (6000.7.0f1) or later. For a Git installation open Window → Package Management → Package Manager, select Install package from git URL and paste `https://github.com/KurbanismailovZaur/Unibugger.git#main`.
 2. Save this example as `Assets/GameCheats.cs`. If your code uses an assembly definition, add a reference to `Unibugger`.
 3. Enter Play Mode. Triple-tap the top-left corner of the safe area or click it three times. Select **Cheats** and set **Time scale** to 0.
 4. Choose Window → Unibugger → Cheats and click **Normal speed**. The running game resumes at 1. Both panels reflect the change.
@@ -35,19 +35,19 @@ To try the same controls without writing code, import **Quick Start** from the S
 
 ## Install with OpenUPM
 
-Use one installation method per project. If you already installed the Git tag, remove that dependency before switching to the registry.
+Once version 1.1.0 is available in the registry, use one installation method per project. If you installed the package via Git, remove that dependency before switching to the registry.
 
 1. Open Edit → Project Settings → Package Manager → Scoped Registries.
 2. Add **OpenUPM**, set URL to `https://package.openupm.com` and add the scope `com.codomaster.unibugger`. If that registry already exists, extend its scopes.
-3. In Package Manager select Install package by name. Enter `com.codomaster.unibugger` and `1.0.1`.
+3. In Package Manager select Install package by name. Enter `com.codomaster.unibugger` and `1.1.0`.
 
 With the OpenUPM CLI, run this from your project directory.
 
 ```sh
-openupm add com.codomaster.unibugger@1.0.1
+openupm add com.codomaster.unibugger@1.1.0
 ```
 
-Unity may show **Missing Signature** for the OpenUPM download of version 1.0.1. This release has no Unity package signature. Verify the registry, package name and version against the [release on GitHub](https://github.com/KurbanismailovZaur/Unibugger/releases/tag/v1.0.1). If you prefer to review the source first, use the Git URL from Quick Start with the `v1.0.1` tag.
+Unity may show **Missing Signature** for the OpenUPM download of version 1.1.0. This release has no Unity package signature. Verify the registry, package name and version against the [package manifest](../package.json). To pin a commit, replace `main` in the Git URL with its hash.
 
 Unity installs the UI Toolkit module and Mono.Cecil. The Editor uses Cecil for managed stripping. Reference only `Unibugger` from your own assembly definitions.
 
@@ -144,6 +144,24 @@ public sealed class PlayerTools : MonoBehaviour
 Open **Window → Unibugger → Cheats**. During Play Mode, this window and the Game view share the running Editor session. They do not connect to a phone over the network. A standalone Player has its own local controls.
 
 Outside Play Mode static controls are disabled by default. Set `EditMode = true` only for an action safe to run in Edit Mode. If it changes assets or scenes, handle Undo in your Editor code.
+
+## Remote Configs
+
+With [Unifetch](https://github.com/KurbanismailovZaur/Unifetch), use `configs.RegisterWithUnibugger()` from the `Unifetch.Unibugger` assembly. Dispose the returned handle before the client shuts down.
+
+In Play Mode or an enabled Player, register one [IRemoteConfigs](../Runtime/IRemoteConfigs.cs) instance from the main thread after startup. For a component, register in `OnEnable` and unregister in `OnDisable`.
+
+```csharp
+void Connect(Unibugger.IRemoteConfigs source) => Unibugger.DebugPanel.RegisterRemoteConfigs(source);
+void Disconnect(Unibugger.IRemoteConfigs source) => Unibugger.DebugPanel.UnregisterRemoteConfigs(source);
+```
+
+A new registration replaces the old one. Unregistering the previous instance leaves the current one in place. The tab is hidden without a source. You can open it in the game with `DebugPanel.OpenRemoteConfigs()` or select **Remote Configs** in **Window → Unibugger → Cheats**.
+
+- Supply one `RemoteConfigEntry` per key, including remote-only keys. Use `null` for a missing value and `""` for an empty string. The provider computes **Effective**, with overrides taking priority over fetched values, then local defaults.
+- Raise `changed` on the main thread after any change, including status and next-launch settings. Both panels refresh. Unibugger reads snapshots and delegates validation, storage, cache handling and startup to your provider.
+- Select **Effective**, **Local**, **Fetched** or **Overrides**. Search by key, type or displayed layer value, ignoring case. Select a key to compare all layers. Enter a value and choose **Apply**. A failed `TryOverride` should explain the error and keep the previous value. **Remove override** returns to the underlying value.
+- In **Manage**, **Local only next launch** tells the provider to clear its fetched cache and skip network requests for one launch. **Clear fetched cache** and **Clear all overrides** are separate immediate actions after confirmation. They apply to all keys, including hidden rows.
 
 ## Integrate input
 

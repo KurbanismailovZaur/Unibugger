@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0] - 2026-12-27
+
+### Added
+
+- Register an `IRemoteConfigs` source to show **Remote Configs** in the running game and the Editor's Cheats window. No remote SDK dependency is required.
+- Filter by key, type, value and source. Inspect effective values, apply or remove overrides, clear the fetched cache and request a local-only next launch.
+
 ## [1.0.1] - 2026-12-26
 
 ### Fixed

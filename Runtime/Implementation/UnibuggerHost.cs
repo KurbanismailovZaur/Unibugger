@@ -26,6 +26,7 @@ namespace Unibugger
         private Button _cheatsButton;
         private LogsView _logs;
         private CheatsView _cheats;
+        private RemoteConfigsTab _remote;
         private int _unread = -1;
         private Rect _lastArea;
         private Vector2Int _screen;
@@ -77,6 +78,7 @@ namespace Unibugger
 
             Current = this;
             DebugPanel.open = Open;
+            DebugPanel.openRemoteConfigs = OpenRemoteConfigs;
             DebugPanel.close = Close;
             DebugPanel.hitTest = HitTest;
             DontDestroyOnLoad(gameObject);
@@ -173,11 +175,12 @@ namespace Unibugger
             var tabs = Ui.Box(frame, "ub-tabs");
             _logsButton = Ui.Button(tabs, "Logs", () => Open(false), "ub-tab");
             _cheatsButton = Ui.Button(tabs, "Cheats", () => Open(true), "ub-tab");
+            _remote = new RemoteConfigsTab(frame, tabs, SelectRemoteConfigs);
             _logs = new LogsView(_buffer);
             frame.Add(_logs);
         }
 
-        internal void Open(bool cheats)
+        private void ShowWindow()
         {
             if (_shade == null)
                 CreateWindow();
@@ -186,6 +189,34 @@ namespace Unibugger
             _target.Show(false);
             _shade.Show(true);
             _logs.parent.Show(true);
+        }
+
+        private void OpenRemoteConfigs()
+        {
+            ShowWindow();
+            _remote.Open();
+            UpdateNotification();
+        }
+
+        private void SelectRemoteConfigs(bool selected)
+        {
+            if (!selected)
+            {
+                Open(true);
+                return;
+            }
+
+            _cheats?.CancelConfirmations();
+            _cheats?.Show(false);
+            _logs.Show(false);
+            _logsButton.RemoveFromClassList("ub-active");
+            _cheatsButton.RemoveFromClassList("ub-active");
+        }
+
+        internal void Open(bool cheats)
+        {
+            ShowWindow();
+            _remote.Close();
             _logs.Show(!cheats);
             _cheats?.Show(cheats);
             _logsButton.EnableInClassList("ub-active", !cheats);
@@ -220,6 +251,7 @@ namespace Unibugger
 
             IsOpen = DebugPanel.IsOpen = false;
             DebugPanel.closedFrame = Time.frameCount;
+            _remote.Close();
             _cheats?.CancelConfirmations();
             _cheats?.Show(false);
             _logs.Show(false);
@@ -235,7 +267,9 @@ namespace Unibugger
             if (Current != this)
                 return;
             Current = null;
+            _remote?.Dispose();
             DebugPanel.open = null;
+            DebugPanel.openRemoteConfigs = null;
             DebugPanel.close = null;
             DebugPanel.hitTest = null;
             DebugPanel.IsOpen = false;

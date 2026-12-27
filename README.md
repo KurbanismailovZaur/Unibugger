@@ -7,18 +7,19 @@ Read Unity logs and change game values on a phone. Triple-tap a corner or the mi
 <p>
   <img src="Documentation~/Images/Logs.png" alt="Filter messages by severity or search the stack trace" width="245">
   <img src="Documentation~/Images/Cheats.png" alt="Change inventory, player options and world settings" width="245">
+  <img src="Documentation~/Images/RemoteConfigs.png" alt="Compare local and fetched values and try an override" width="245">
 </p>
 
-## Install Unibugger 1.0.1
+## Install Unibugger 1.1.0
 
 Requires **Unity 6.7 (6000.7.0f1) or later**. Choose one installation method.
 
-- **Git** — In Package Manager, select **Install package from git URL** and paste `https://github.com/KurbanismailovZaur/Unibugger.git#v1.0.1`.
-- **OpenUPM** — With `com.codomaster.unibugger` in the OpenUPM registry scopes, install the package by name. With the CLI, run `openupm add com.codomaster.unibugger@1.0.1`.
+- **Git** — In Package Manager, select **Install package from git URL** and paste `https://github.com/KurbanismailovZaur/Unibugger.git#main`.
+- **OpenUPM** — Once 1.1.0 is in the registry, add `com.codomaster.unibugger` to the OpenUPM scopes and install the package by name. With the CLI, run `openupm add com.codomaster.unibugger@1.1.0`.
 
 Unity installs the UI Toolkit module and Mono.Cecil. If you use assembly definitions, reference `Unibugger`. No scene changes are required.
 
-Unity may show **Missing Signature** for the unsigned OpenUPM archive. Check the registry, package name and version against the [GitHub release](https://github.com/KurbanismailovZaur/Unibugger/releases/tag/v1.0.1).
+Unity may show **Missing Signature** for the unsigned OpenUPM archive. Check the registry, package name and version against the [package manifest](package.json).
 
 ## Try it
 
@@ -62,6 +63,12 @@ Mark a static field, property or parameterless `void` method with `[Cheat]`. For
 | Read-only value | Live readout |
 
 **Logs** keeps a bounded local history. Tap an error alert to open the message and available stack trace. Search and filter records, copy details or clear the log. Unibugger sends no logs over the network.
+
+## Remote Configs
+
+Call `DebugPanel.RegisterRemoteConfigs(source)` with an [IRemoteConfigs](Runtime/IRemoteConfigs.cs) implementation. The **Remote Configs** tab appears on the device and in **Window → Unibugger → Cheats** in Play Mode. Search effective, local, fetched and overridden values. Tap a key to edit it or **Manage** to clear the cache and request a local-only next launch. Call `DebugPanel.UnregisterRemoteConfigs(source)` when the source goes out of scope. See the [integration guide](Documentation~/Guide.en.md#remote-configs).
+
+With [Unifetch](https://github.com/KurbanismailovZaur/Unifetch), reference `Unifetch.Unibugger`, call `configs.RegisterWithUnibugger()` and dispose the returned handle when the client shuts down.
 
 ## Build settings
 

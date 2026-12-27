@@ -32,9 +32,13 @@ namespace Unibugger
         internal static Action<object> register;
         internal static Action<object> unregister;
         internal static Action<bool> open;
+        internal static Action openRemoteConfigs;
         internal static Action close;
         internal static Func<Vector2, bool> hitTest;
         internal static int closedFrame = -1;
+
+        internal static IRemoteConfigs RemoteConfigs { get; private set; }
+        internal static event Action remoteConfigsChanged;
 
         public static bool IsEnabled => register != null;
         public static bool IsOpen { get; internal set; }
@@ -50,6 +54,9 @@ namespace Unibugger
         {
             register = unregister = null;
             open = null;
+            openRemoteConfigs = null;
+            RemoteConfigs = null;
+            remoteConfigsChanged = null;
             close = null;
             hitTest = null;
             closedFrame = -1;
@@ -58,7 +65,31 @@ namespace Unibugger
 
         public static void OpenLogs() => open?.Invoke(false);
         public static void OpenCheats() => open?.Invoke(true);
+        public static void OpenRemoteConfigs()
+        {
+            if (RemoteConfigs != null)
+                openRemoteConfigs?.Invoke();
+        }
+
         public static void Close() => close?.Invoke();
+
+        /// <summary>Показывает вкладку Remote Configs. Повторный вызов с другим объектом заменяет источник.</summary>
+        public static void RegisterRemoteConfigs(IRemoteConfigs source)
+        {
+            if (!IsEnabled || source == null || ReferenceEquals(source, RemoteConfigs))
+                return;
+            RemoteConfigs = source;
+            remoteConfigsChanged?.Invoke();
+        }
+
+        /// <summary>Скрывает вкладку только при снятии с регистрации текущего источника.</summary>
+        public static void UnregisterRemoteConfigs(IRemoteConfigs source)
+        {
+            if (source == null || !ReferenceEquals(source, RemoteConfigs))
+                return;
+            RemoteConfigs = null;
+            remoteConfigsChanged?.Invoke();
+        }
 
         /// <summary>Регистрирует отмеченные члены конкретного экземпляра до Unregister.</summary>
         public static void Register(object target) => register?.Invoke(target);

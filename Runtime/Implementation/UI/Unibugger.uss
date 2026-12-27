@@ -201,3 +201,17 @@
     -unity-text-align: middle-center;
 }
 .ub.ub-editor { background-color: var(--ub-bg); padding: 10px; }
+.ub .ub-remote-tab { flex-grow: 1.55; }
+.ub .ub-config-search { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.ub .ub-manage { font-size: 13px; padding: 4px 8px; }
+.ub .ub-key, .ub .ub-summary {
+    color: #a9c2ff;
+    -unity-text-align: middle-left;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+}
+.ub .ub-summary { font-size: 13px; color: var(--ub-muted); margin: 5px 5px 0; flex-shrink: 0; }
+.ub .ub-config-title { white-space: normal; color: var(--ub-accent); margin: 6px; flex-shrink: 0; }
+.ub .ub-entry.ub-overridden { border-left-color: var(--ub-accent); }
+.ub .ub-overridden .ub-key { color: var(--ub-accent); }
