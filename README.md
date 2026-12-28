@@ -14,7 +14,7 @@ Monitor FPS, read Unity logs and change game values on a phone. Triple-tap the f
 
 Requires **Unity 6.7 (6000.7.0f1) or later**. Choose one installation method.
 
-- **Git** — In Package Manager, select **Install package from git URL** and paste `https://github.com/KurbanismailovZaur/Unibugger.git#main`.
+- **Git** — In Package Manager, select **Install package from git URL** and paste `https://github.com/KurbanismailovZaur/Unibugger.git#v1.3.0`.
 - **OpenUPM** — Add `com.codomaster.unibugger` to the OpenUPM scopes and install the package by name. With the CLI, run `openupm add com.codomaster.unibugger@1.3.0`.
 
 Unity installs the UI Toolkit module and Mono.Cecil. If you use assembly definitions, reference `Unibugger`. No scene changes are required.
@@ -52,6 +52,8 @@ To try the same controls without writing code, import **Quick Start** from the S
 ## Floating controls
 
 Drag the bug icon or the FPS counter to move it away from a game button. A quick flick lets it glide. Both stay inside the safe area, including after rotation. Their positions last for the current session. When idle, the bug icon fades to 15% opacity. Touch it to bring it back to full brightness.
+
+<img src="Documentation~/Images/Floating.png" alt="Bug icon while held" width="350"> <img src="Documentation~/Images/FloatingIdle.png" alt="Bug icon at rest with the FPS badge still visible" width="350">
 
 Both controls receive pointer input. Games that read raw input should check `DebugPanel.BlocksPointer(screenPosition)` before starting a gesture. The [input guide](Documentation~/Guide.en.md#integrate-input) covers screen coordinates and panel state.
 

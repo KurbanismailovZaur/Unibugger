@@ -8,7 +8,7 @@ Use Unibugger to monitor FPS, read device logs in **Logs** and change the runnin
 
 ## Quick start
 
-1. Install the package in Unity 6.7 (6000.7.0f1) or later. For a Git installation open Window → Package Management → Package Manager, select Install package from git URL and paste `https://github.com/KurbanismailovZaur/Unibugger.git#main`.
+1. Install the package in Unity 6.7 (6000.7.0f1) or later. For a Git installation open Window → Package Management → Package Manager, select Install package from git URL and paste `https://github.com/KurbanismailovZaur/Unibugger.git#v1.3.0`.
 2. Save this example as `Assets/GameCheats.cs`. If your code uses an assembly definition, add a reference to `Unibugger`.
 3. Enter Play Mode. Tap or click the bug icon three times. By default it starts at the top left. Select **Cheats** and set **Time scale** to 0.
 4. Choose Window → Unibugger → Cheats and click **Normal speed**. The running game resumes at 1. Both panels reflect the change.
@@ -47,7 +47,7 @@ With the OpenUPM CLI, run this from your project directory.
 openupm add com.codomaster.unibugger@1.3.0
 ```
 
-Unity may show **Missing Signature** for the OpenUPM download of version 1.3.0. This release has no Unity package signature. Verify the registry, package name and version against the [package manifest](../package.json). To pin a commit, replace `main` in the Git URL with its hash.
+Unity may show **Missing Signature** for the OpenUPM download of version 1.3.0. This release has no Unity package signature. Verify the registry, package name and version against the [package manifest](../package.json). To pin a commit, replace `v1.3.0` in the Git URL with its hash.
 
 Unity installs the UI Toolkit module and Mono.Cecil. The Editor uses Cecil for managed stripping. Reference only `Unibugger` from your own assembly definitions.
 
@@ -86,6 +86,8 @@ Upgrading from an earlier version makes the icon visible even if **Show Tap Targ
 Drag the bug icon or FPS badge with your finger or mouse. Pause before releasing for precise placement. Flick either control to let it glide, then touch it to stop it. Both controls stay inside the safe area, including after you rotate the device.
 
 Positions last for the session, across scene changes and opening or closing the panel. Gestures still work at `Time.timeScale = 0`. Both controls receive [pointer input](#integrate-input), so move them away from any game buttons you need to use.
+
+<img src="Images/Floating.png" alt="Bug icon while held, next to the FPS counter" width="350"> <img src="Images/FloatingIdle.png" alt="Idle icon at 15% opacity, with FPS still readable" width="350">
 
 ## Monitor FPS
 
@@ -184,5 +186,7 @@ A new registration replaces the old one. Unregistering the previous instance lea
 ## Integrate input
 
 Use `DebugPanel.OpenLogs()`, `OpenCheats()` or `Close()` on the main thread after startup. Check `DebugPanel.IsEnabled` before allocating a dedicated cheat object. `IsOpen` reports visibility. If gameplay polls raw input, skip gameplay commands when `DebugPanel.BlocksInput` is true. Before starting a gesture, check `DebugPanel.BlocksPointer(screenPosition)` with pixels measured from the bottom left. With the panel closed, this covers the bug icon, the visible FPS badge, the error alert and pointer capture during dragging.
+
+With Unity Input System, check the position where the touch began, such as `touchscreen.primaryTouch.startPosition.ReadValue()`. A fast swipe can leave the button before the first game update.
 
 <img src="Images/Cheats.png" alt="Cheats" width="260">
