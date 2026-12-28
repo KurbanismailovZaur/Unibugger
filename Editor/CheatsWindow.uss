@@ -1,0 +1,57 @@
+/* Цвета, шрифты, фокус и состояния контролов задаёт тема редактора Unity. */
+.ub-editor .ub-page, .ub-editor .ub-scroll, .ub-editor .ub-list {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 0;
+}
+.ub-editor .ub-page { padding: 3px; }
+.ub-editor .ub-tabs, .ub-editor .ub-row, .ub-editor .ub-search {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+}
+.ub-editor .ub-search-field {
+    align-self: stretch;
+    width: auto;
+    margin: 2px 3px 4px;
+}
+.ub-editor .ub-foldout { margin: 2px 3px 3px 12px; }
+.ub-editor .ub-foldout, .ub-editor .ub-control, .ub-editor .ub-section, .ub-editor .ub-step {
+    flex-shrink: 0;
+}
+.ub-editor .ub-flex, .ub-editor .ub-danger, .ub-editor .ub-filter {
+    flex-basis: 0;
+    flex-grow: 1;
+    min-width: 0;
+}
+.ub-editor .ub-label, .ub-editor .ub-input, .ub-editor .ub-config-search {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+}
+.ub-editor .ub-slider { margin-left: 6px; margin-right: 6px; }
+.ub-editor .ub-step { min-width: 22px; }
+.ub-editor .ub-action, .ub-editor .ub-label, .ub-editor .ub-hint,
+.ub-editor .ub-readonly, .ub-editor .ub-empty, .ub-editor .ub-problem,
+.ub-editor .ub-config-title, .ub-editor .ub-summary {
+    white-space: normal;
+}
+.ub-editor .ub-tab.ub-active, .ub-editor .ub-problem, .ub-editor .ub-filter.ub-selected,
+.ub-editor .ub-overridden .ub-key, .ub-editor .ub-config-title {
+    -unity-font-style: bold;
+}
+.ub-editor .ub-entry {
+    height: 40px;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    margin: 0 2px;
+    padding: 0 4px;
+}
+.ub-editor .ub-key, .ub-editor .ub-message {
+    -unity-text-align: middle-left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin: 0;
+}

@@ -74,9 +74,9 @@ namespace Unibugger
             ApplyPosition();
         }
 
-        protected virtual void OnPress() { }
-        protected virtual void OnTap(double now) { }
-        protected virtual void OnInterrupted() { }
+        internal virtual void OnPress(bool moving) { }
+        internal virtual void OnTap() { }
+        internal virtual void OnInterrupted() { }
 
         private void Begin(PointerDownEvent e)
         {
@@ -91,11 +91,11 @@ namespace Unibugger
             _origin = _motion.Position;
             _started = _lastMove = Time.realtimeSinceStartupAsDouble;
             _dragged = false;
+            OnPress(_motion.Moving);
             _motion.Stop();
             BringToFront();
             this.CapturePointer(_pointer);
             e.StopPropagation();
-            OnPress();
         }
 
         private void Move(PointerMoveEvent e)
@@ -136,7 +136,7 @@ namespace Unibugger
                 Settle();
             }
             else if (e.button == 0 && now - _started <= 0.5 && worldBound.Contains(e.position))
-                OnTap(now);
+                OnTap();
             else
                 OnInterrupted();
         }

@@ -10,14 +10,19 @@ namespace Unibugger
         private readonly VisualElement _optionalTabs;
         private readonly Button _button;
         private readonly Action<bool> _select;
+        private readonly int _rowHeight;
         private RemoteConfigsView _view;
 
-        internal RemoteConfigsTab(VisualElement frame, VisualElement tabs, Action<bool> select, bool hideEmptyStrip = false)
+        internal RemoteConfigsTab(VisualElement frame, VisualElement tabs, Action<bool> select,
+            bool hideEmptyStrip = false, Button tabButton = null, int rowHeight = 64)
         {
             _frame = frame;
             _select = select;
+            _rowHeight = rowHeight;
             _optionalTabs = hideEmptyStrip ? tabs : null;
-            _button = Ui.Button(tabs, "Remote Configs", Open, "ub-tab");
+            _button = (tabButton ?? new Button()).AddTo(tabs, "ub-tab");
+            _button.text = "Remote Configs";
+            _button.clicked += Open;
             _button.AddToClassList("ub-remote-tab");
             DebugPanel.remoteConfigsChanged += OnRemoteConfigsChangedEventHandler;
             OnRemoteConfigsChangedEventHandler();
@@ -44,7 +49,7 @@ namespace Unibugger
                 return;
             _select(true);
             _button.AddToClassList("ub-active");
-            _view = new RemoteConfigsView(source);
+            _view = new RemoteConfigsView(source, _rowHeight);
             _frame.Add(_view);
         }
 
@@ -61,6 +66,7 @@ namespace Unibugger
         public void Dispose()
         {
             DebugPanel.remoteConfigsChanged -= OnRemoteConfigsChangedEventHandler;
+            _button.clicked -= Open;
             Close();
         }
     }

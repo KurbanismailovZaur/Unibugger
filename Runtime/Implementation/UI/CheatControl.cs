@@ -15,7 +15,7 @@ namespace Unibugger
         private VisualElement _confirmation;
         private object _lastValue;
 
-        internal CheatControl(CheatMember member, bool allowed)
+        internal CheatControl(CheatMember member, bool allowed, ICheatsEditor editor = null)
         {
             _member = member;
             _allowed = allowed;
@@ -30,7 +30,7 @@ namespace Unibugger
             if (member.IsAction)
                 ActionButton();
             else
-                Value();
+                Value(editor);
             _feedback = Ui.Text(this, "", "ub-problem");
             _feedback.Show(false);
             SetEnabled(allowed);
@@ -48,8 +48,10 @@ namespace Unibugger
             if (!_allowed || _display == null || _failed || !_member.Available)
                 return;
             var focus = panel?.focusController?.focusedElement as VisualElement;
-            if (focus != null && Contains(focus) && (focus is TextField || focus.GetFirstAncestorOfType<TextField>() != null))
-                return;
+            if (focus != null && Contains(focus))
+                for (var element = focus; element != null && element != this; element = element.parent)
+                    if (element.ClassListContains("ub-input"))
+                        return;
 
             try
             {
@@ -118,8 +120,17 @@ namespace Unibugger
             catch (Exception exception) { Report(exception); }
         }
 
-        private void Value()
+        private void Value(ICheatsEditor editor)
         {
+            if (editor != null && !_member.readOnly)
+            {
+                if (_member.type == typeof(int) || _member.type == typeof(float) || _member.type == typeof(double))
+                    Number(editor);
+                else
+                    _display = editor.AddField(this, _member, Invoke);
+                return;
+            }
+
             var header = Ui.Box(this, "ub-row");
             Ui.Text(header, _member.name, "ub-label");
             if (_member.readOnly)
@@ -151,10 +162,10 @@ namespace Unibugger
                 _display = v => field.SetValueWithoutNotify((string)v ?? "");
             }
             else
-                Number();
+                Number(null);
         }
 
-        private void Number()
+        private void Number(ICheatsEditor editor)
         {
             var options = _member.options;
             var row = Ui.Box(this, "ub-row");
@@ -173,19 +184,24 @@ namespace Unibugger
                 catch (Exception exception) { Report(exception); }
             }
 
+            var display = editor?.AddField(row, _member, Invoke);
             Ui.Button(row, "−", () => Step(-options.Step), "ub-step");
-            var field = new TextField { isDelayed = true, maxLength = 32 }.AddTo(row, "ub-input");
-            field.textEdition.keyboardType = TouchScreenKeyboardType.NumbersAndPunctuation;
-            Ui.Button(row, "+", () => Step(options.Step), "ub-step");
-            field.RegisterValueChangedCallback(e =>
+            if (editor == null)
             {
-                var raw = e.newValue.Trim().Replace(',', '.');
-                if (double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out var value)
-                    && double.IsFinite(value))
-                    Set(value);
-                else
-                    field.SetValueWithoutNotify(current.ToString("R", CultureInfo.InvariantCulture));
-            });
+                var field = new TextField { isDelayed = true, maxLength = 32 }.AddTo(row, "ub-input");
+                field.textEdition.keyboardType = TouchScreenKeyboardType.NumbersAndPunctuation;
+                field.RegisterValueChangedCallback(e =>
+                {
+                    var raw = e.newValue.Trim().Replace(',', '.');
+                    if (double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out var value)
+                        && double.IsFinite(value))
+                        Set(value);
+                    else
+                        field.SetValueWithoutNotify(current.ToString("R", CultureInfo.InvariantCulture));
+                });
+                display = value => field.SetValueWithoutNotify(Convert.ToString(value, CultureInfo.InvariantCulture));
+            }
+            Ui.Button(row, "+", () => Step(options.Step), "ub-step");
 
             Slider slider = null;
             if (_member.Ranged && options.Min >= -float.MaxValue && options.Max <= float.MaxValue &&
@@ -202,7 +218,7 @@ namespace Unibugger
             _display = v =>
             {
                 current = Convert.ToDouble(v);
-                field.SetValueWithoutNotify(Convert.ToString(v, CultureInfo.InvariantCulture));
+                display(v);
                 if (double.IsFinite(current))
                     slider?.SetValueWithoutNotify((float)current);
             };

@@ -17,6 +17,21 @@ namespace Unibugger.Tests
             public void Advance() => Level++;
         }
 
+        private sealed class OrderedExample
+        {
+            [Cheat(Group = "Unibugger Test Y", GroupOrder = 1)]
+            public void Start() { }
+
+            [Cheat(Group = "Unibugger Test Z", GroupOrder = 2, Order = 2)]
+            public void Last() { }
+
+            [Cheat(Group = "Unibugger Test Z", Order = 1)]
+            public void First() { }
+
+            [Cheat(Group = "Unibugger Test A", GroupOrder = 3)]
+            public void Next() { }
+        }
+
         [Test]
         public void FpsStartsHiddenAndToggleDoesNotChangeTheNextSession()
         {
@@ -72,15 +87,54 @@ namespace Unibugger.Tests
         }
 
         [Test]
-        public void TapSequenceRestartsAfterDelayAndAfterOpening()
+        public void BrightLauncherOpensOnceAndAnIdleLauncherNeedsAWakeTap()
         {
-            var sequence = new TapSequence();
-            Assert.That(sequence.Tap(0, .45), Is.False);
-            Assert.That(sequence.Tap(.2, .45), Is.False);
-            Assert.That(sequence.Tap(1, .45), Is.False);
-            Assert.That(sequence.Tap(1.1, .45), Is.False);
-            Assert.That(sequence.Tap(1.2, .45), Is.True);
-            Assert.That(sequence.Tap(1.3, .45), Is.False);
+            int opens = 0;
+            var target = new TapTarget(new PanelOptions(), () => opens++);
+            target.OnPress(false);
+            target.OnTap();
+            Assert.That(opens, Is.EqualTo(1));
+            target.Advance(2);
+            target.OnPress(false);
+            Assert.That(target.ClassListContains("ub-idle"), Is.False);
+            target.OnTap();
+            Assert.That(opens, Is.EqualTo(1));
+            target.Advance(1);
+            target.OnPress(false);
+            target.OnTap();
+            Assert.That(opens, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void CatchingOrDraggingTheLauncherDoesNotOpenIt()
+        {
+            int opens = 0;
+            var target = new TapTarget(new PanelOptions(), () => opens++);
+            target.OnPress(true);
+            target.OnTap();
+            target.OnPress(false);
+            target.OnInterrupted();
+            target.OnTap();
+            Assert.That(opens, Is.Zero);
+            target.OnPress(false);
+            target.OnTap();
+            Assert.That(opens, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void OneMemberOrdersTheWholeGroupWithoutChangingIndividualOrder()
+        {
+            var example = new OrderedExample();
+            CheatCatalog.Register(example);
+            try
+            {
+                var names = CheatCatalog.Members.Where(c => ReferenceEquals(c.Target, example)).Select(c => c.name);
+                Assert.That(names, Is.EqualTo(new[] { "Start", "First", "Last", "Next" }));
+            }
+            finally
+            {
+                CheatCatalog.Unregister(example);
+            }
         }
 
         [Test]

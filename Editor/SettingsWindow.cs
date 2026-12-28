@@ -26,20 +26,14 @@ namespace Unibugger.Editor
             var content = scroll.contentContainer;
             content.style.paddingLeft = content.style.paddingRight = 5;
             content.style.paddingBottom = 6;
-            Section(content, "Triple Tap");
+            Section(content, "Launcher");
             Field(content, new EnumField("Position", _panel.position)
             {
-                tooltip = "Starting position of the bug icon. Drag it in the game to move it for this session."
+                tooltip = "Drag the bug icon to move it for this session. Tap to wake a dim icon or open a bright one."
             }, (Enum)_panel.position,
                 v => _panel.position = (TapPosition)v);
             var size = new SliderInt("Target Size (pt)", 32, 120) { showInputField = true };
             Field(content, size, _panel.size, v => _panel.size = v);
-            var interval = new Slider("Tap Interval (s)", .2f, 1f) { showInputField = true };
-            Field(content, interval, _panel.interval, v =>
-            {
-                _panel.interval = Mathf.Round(v * 100) / 100;
-                interval.SetValueWithoutNotify(_panel.interval);
-            });
             Field(content, new Toggle("Open Cheats First"), _panel.startOnCheats, v => _panel.startOnCheats = v);
 
             Section(content, "Performance");

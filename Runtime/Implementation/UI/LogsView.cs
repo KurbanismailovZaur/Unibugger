@@ -50,7 +50,7 @@ namespace Unibugger
                 Refresh();
             }, "ub-clear-logs");
             _empty = Ui.Text(this, "", "ub-empty");
-            _list = new ListView(_visible, 64, MakeRow, BindRow)
+            _list = new ListView(_visible, 48, MakeRow, BindRow)
             {
                 selectionType = SelectionType.None,
                 virtualizationMethod = CollectionVirtualizationMethod.FixedHeight
@@ -74,6 +74,7 @@ namespace Unibugger
         {
             var row = new Button { enableRichText = false };
             row.AddToClassList("ub-entry");
+            row.AddToClassList("ub-log-entry");
             Ui.Text(row, "", "ub-time");
             Ui.Text(row, "", "ub-message");
             row.clicked += () => Details((Entry)row.userData);
@@ -86,7 +87,7 @@ namespace Unibugger
             row.userData = item;
             row.EnableInClassList("ub-error", item.IsError);
             row.EnableInClassList("ub-warn", item.type == LogType.Warning);
-            ((Label)row[0]).text = $"{item.time:HH:mm:ss}   {item.type}";
+            ((Label)row[0]).text = $"{item.time:HH:mm:ss.fff}   {item.type}";
             var text = item.message;
             if (text.Length > 240)
                 text = text.Substring(0, 240) + "…";

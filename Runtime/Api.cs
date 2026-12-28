@@ -15,6 +15,8 @@ namespace Unibugger
     {
         public string Name { get; }
         public string Group { get; set; } = "General";
+        /// <summary>Порядок всей группы. Достаточно указать на одном чите. Ноль оставляет порядок по умолчанию.</summary>
+        public int GroupOrder { get; set; }
         public int Order { get; set; }
         public double Min { get; set; } = double.NegativeInfinity;
         public double Max { get; set; } = double.PositiveInfinity;

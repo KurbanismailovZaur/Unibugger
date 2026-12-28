@@ -61,8 +61,21 @@ namespace Unibugger
 
         private static void Sort()
         {
+            // Участники одной группы могут принадлежать разным объектам и регистрироваться в любом порядке.
+            var priorities = new Dictionary<string, int>(StringComparer.Ordinal);
+            foreach (var member in _members)
+            {
+                int hint = member.options.GroupOrder;
+                if (hint != 0 && (!priorities.TryGetValue(member.group, out var current) || hint < current))
+                    priorities[member.group] = hint;
+            }
+
             _members.Sort((left, right) =>
             {
+                priorities.TryGetValue(left.group, out int leftOrder);
+                priorities.TryGetValue(right.group, out int rightOrder);
+                if (leftOrder != rightOrder)
+                    return leftOrder.CompareTo(rightOrder);
                 var group = string.CompareOrdinal(left.group, right.group);
                 if (group != 0)
                     return group;
@@ -103,6 +116,7 @@ namespace Unibugger
 
         private static void RemoveUnavailable(object target)
         {
+            int count = _members.Count;
             for (int i = _members.Count - 1; i >= 0; i--)
             {
                 var member = _members[i];
@@ -110,8 +124,9 @@ namespace Unibugger
                     continue;
                 member.Detach();
                 _members.RemoveAt(i);
-                Revision++;
             }
+            if (count != _members.Count)
+                Sort();
         }
 
         internal static void Reset()

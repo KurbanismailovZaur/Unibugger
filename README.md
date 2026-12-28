@@ -1,6 +1,6 @@
 # Unibugger
 
-Monitor FPS, read Unity logs and change game values on a phone. Triple-tap the floating bug icon to open the panel. Run the same cheats from the Unity Editor during Play Mode. Both interfaces use UI Toolkit.
+Monitor FPS, read Unity logs and change game values on a phone. Tap the bright bug icon once to open the full-screen panel. If the icon has faded, tap to wake it, then tap again to open. Run the same cheats in a native Unity Editor window during Play Mode.
 
 [Documentation in Notion](https://app.notion.com/p/mashabela/Unibugger-441b35befbee801b93d7f17d05608ce9) · [English guide](Documentation~/Guide.en.md) · [Руководство на русском](Documentation~/Guide.ru.md) · [OpenUPM](https://openupm.com/packages/com.codomaster.unibugger/)
 
@@ -10,12 +10,12 @@ Monitor FPS, read Unity logs and change game values on a phone. Triple-tap the f
   <img src="Documentation~/Images/RemoteConfigs.png" alt="Compare local and fetched values and try an override" width="245">
 </p>
 
-## Install Unibugger 1.3.0
+## Install Unibugger 1.4.0
 
 Requires **Unity 6.7 (6000.7.0f1) or later**. Choose one installation method.
 
-- **Git** — In Package Manager, select **Install package from git URL** and paste `https://github.com/KurbanismailovZaur/Unibugger.git#v1.3.0`.
-- **OpenUPM** — Add `com.codomaster.unibugger` to the OpenUPM scopes and install the package by name. With the CLI, run `openupm add com.codomaster.unibugger@1.3.0`.
+- **Git** — In Package Manager, select **Install package from git URL** and paste `https://github.com/KurbanismailovZaur/Unibugger.git#v1.4.0`.
+- **OpenUPM** — Add `com.codomaster.unibugger` to the OpenUPM scopes and install the package by name. With the CLI, run `openupm add com.codomaster.unibugger@1.4.0`.
 
 Unity installs the UI Toolkit module and Mono.Cecil. If you use assembly definitions, reference `Unibugger`. No scene changes are required.
 
@@ -43,7 +43,7 @@ public static class GameCheats
 }
 ```
 
-1. Enter Play Mode. Tap or click the bug icon three times and open **Cheats**. By default the icon starts at the top left.
+1. Enter Play Mode. Tap the bright bug icon at the top left and open **Cheats**. If the icon is dim, wake it with a tap first.
 2. Drag **Time scale** to zero.
 3. Choose **Window → Unibugger → Cheats**. Press **Normal speed** and watch the slider return to one.
 
@@ -51,7 +51,7 @@ To try the same controls without writing code, import **Quick Start** from the S
 
 ## Floating controls
 
-Drag the bug icon or the FPS counter to move it away from a game button. A quick flick lets it glide. Both stay inside the safe area, including after rotation. Their positions last for the current session. When idle, the bug icon fades to 15% opacity. Touch it to bring it back to full brightness.
+Drag the bug icon or FPS counter away from a game button. Flick to glide and touch to stop. Both stay inside the safe area, including after rotation. Their positions last for the current session. After 1.5 seconds at rest, the bug icon fades to 25% opacity.
 
 <img src="Documentation~/Images/Floating.png" alt="Bug icon while held" width="350"> <img src="Documentation~/Images/FloatingIdle.png" alt="Bug icon at rest with the FPS badge still visible" width="350">
 
@@ -76,7 +76,9 @@ Mark a static field, property or parameterless `void` method with `[Cheat]`. For
 | `string` | Editable text |
 | Read-only value | Live readout |
 
-**Logs** keeps a bounded local history. Tap an error alert to open the message and available stack trace. Search and filter records, copy details or clear the log. Unibugger sends no logs over the network.
+Use `Group` to collect controls under a collapsible heading. Set `GroupOrder` once per group to arrange the headings and `Order` on each member to sort its controls. **Window → Unibugger → Cheats** uses the Unity Editor theme and standard fields.
+
+**Logs** shows the severity, time to the millisecond and up to two lines of each message. Tap a row or an error alert to open the message and available stack trace. Search and filter records, copy details or clear the local history. Unibugger sends no logs over the network.
 
 ## Remote Configs
 
@@ -86,7 +88,7 @@ With [Unifetch](https://github.com/KurbanismailovZaur/Unifetch), reference `Unif
 
 ## Build settings
 
-Choose **Window → Unibugger → Settings** to set the initial icon position and size, adjust timing, select the initial tab and configure alerts. Share `ProjectSettings/Unibugger.asset` with your team.
+Choose **Window → Unibugger → Settings** to set the initial icon position and size, select the initial tab and configure alerts. Share `ProjectSettings/Unibugger.asset` with your team.
 
 | Context | Default |
 | --- | --- |
@@ -94,7 +96,7 @@ Choose **Window → Unibugger → Settings** to set the initial icon position an
 | Development Build | Enabled |
 | Release Build | Disabled |
 
-The two build switches are independent. `UNIBUGGER_FORCE` in Scripting Define Symbols overrides both. **Remove that symbol and turn off Release Build before distributing your game.** The gesture is not access control. Disabled builds exclude the runtime panel assembly and host. The public API and your own game code can remain.
+The two build switches are independent. `UNIBUGGER_FORCE` in Scripting Define Symbols overrides both. **Remove that symbol and turn off Release Build before distributing your game.** Anyone with access to an enabled build can open the panel. Disabled builds exclude the runtime panel assembly and host. The public API and your own game code can remain.
 
 <img src="Documentation~/Images/Settings.png" alt="Unity Editor settings for the bug icon, FPS, alerts and build selection" width="400">
 

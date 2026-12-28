@@ -6,16 +6,14 @@ namespace Unibugger
     internal sealed class TapTarget : FloatingControl
     {
         private const float IdleDelay = 1.5f;
-        private readonly TapSequence _sequence = new();
         private readonly Action _open;
-        private readonly float _interval;
+        private bool _openOnTap;
         private float _idleTime;
 
         internal TapTarget(PanelOptions options, Action open)
             : base(Vector2.one * options.size, Anchor(options.position), (Vector2.one - 2 * Anchor(options.position)) * 8)
         {
             _open = open;
-            _interval = options.interval;
             name = "UnibuggerTapTarget";
             AddToClassList("ub-launcher");
         }
@@ -42,18 +40,23 @@ namespace Unibugger
                 AddToClassList("ub-idle");
         }
 
-        protected override void OnPress()
+        internal override void OnPress(bool moving)
         {
+            // Первое касание тусклой или летящей кнопки только подсвечивает и останавливает её.
+            bool bright = !ClassListContains("ub-idle") || panel != null && Mathf.Approximately(resolvedStyle.opacity, 1);
+            _openOnTap = !moving && bright;
             _idleTime = 0;
             RemoveFromClassList("ub-idle");
         }
 
-        protected override void OnTap(double now)
+        internal override void OnTap()
         {
-            if (_sequence.Tap(now, _interval))
-                _open();
+            if (!_openOnTap)
+                return;
+            _openOnTap = false;
+            _open();
         }
 
-        protected override void OnInterrupted() => _sequence.Reset();
+        internal override void OnInterrupted() => _openOnTap = false;
     }
 }

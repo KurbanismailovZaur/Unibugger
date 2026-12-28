@@ -5,30 +5,45 @@ using UnityEngine.UIElements;
 
 namespace Unibugger
 {
+    // Окно редактора создаёт штатные поля Unity. Права, каталог и выполнение команд общие с игрой.
+    internal interface ICheatsEditor
+    {
+        void AddSearch(VisualElement parent, bool editing, Action<string> search);
+        VisualElement AddGroup(VisualElement parent, string title, bool expanded, Action<bool> toggle);
+        Action<object> AddField(VisualElement parent, CheatMember member, Action<object> change);
+    }
+
     internal sealed class CheatsView : VisualElement
     {
         private readonly ScrollView _scroll;
         private readonly List<CheatControl> _controls = new();
         private readonly HashSet<string> _folded = new();
         private readonly bool _editing;
+        private readonly ICheatsEditor _editor;
         private int _revision = -1;
         private string _query = "";
 
-        internal CheatsView(bool editing)
+        internal CheatsView(bool editing, ICheatsEditor editor = null)
         {
             AddToClassList("ub-page");
             _editing = editing;
-            if (editing)
-                Ui.Text(this, "Edit Mode  /  Enter Play Mode for game actions.", "ub-hint");
-            Ui.Search(this, "Search cheats or groups", query =>
-            {
-                _query = query;
-                Build();
-                _scroll.scrollOffset = Vector2.zero;
-            });
+            _editor = editor;
+            if (editor == null)
+                Ui.Search(this, "Search cheats or groups", Search);
+            else
+                editor.AddSearch(this, editing, Search);
             _scroll = new ScrollView(ScrollViewMode.Vertical).AddTo(this, "ub-scroll");
             Refresh();
             schedule.Execute(() => Refresh()).Every(250);
+        }
+
+        private void Search(string query)
+        {
+            if (_query == query)
+                return;
+            _query = query;
+            Build();
+            _scroll.scrollOffset = Vector2.zero;
         }
 
         internal void CancelConfirmations()
@@ -71,7 +86,7 @@ namespace Unibugger
                     content = Group(group);
                 }
 
-                var control = new CheatControl(member, !_editing || member.options.EditMode);
+                var control = new CheatControl(member, !_editing || member.options.EditMode, _editor);
                 _controls.Add(control);
                 content.Add(control);
             }
@@ -82,25 +97,34 @@ namespace Unibugger
 
         private VisualElement Group(string title)
         {
-            var section = Ui.Box(_scroll, "ub-section");
-            var header = new Button { enableRichText = false }.AddTo(section, "ub-group");
-            var content = Ui.Box(section, "ub-group-content");
-            bool collapsed = _query == "" && _folded.Contains(title);
-            void Update()
+            bool expanded = _query != "" || !_folded.Contains(title);
+            void Toggle(bool open)
             {
-                if (collapsed)
+                if (open)
+                    _folded.Remove(title);
+                else
+                {
+                    _folded.Add(title);
                     CancelConfirmations();
-                content.Show(!collapsed);
-                header.text = (collapsed ? "+   " : "−   ") + title;
+                }
             }
 
+            if (_editor != null)
+                return _editor.AddGroup(_scroll, title, expanded, Toggle);
+
+            var section = Ui.Box(_scroll, "ub-section");
+            section.AddToClassList("ub-cheat-section");
+            var header = new Button { enableRichText = false }.AddTo(section, "ub-group");
+            var content = Ui.Box(section, "ub-group-content");
+            void Update()
+            {
+                content.Show(expanded);
+                header.text = (expanded ? "−   " : "+   ") + title;
+            }
             header.clicked += () =>
             {
-                collapsed = !collapsed;
-                if (collapsed)
-                    _folded.Add(title);
-                else
-                    _folded.Remove(title);
+                expanded = !expanded;
+                Toggle(expanded);
                 Update();
             };
             Update();

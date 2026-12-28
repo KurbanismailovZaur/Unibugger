@@ -1,4 +1,4 @@
-# Unibugger 1.3.0
+# Unibugger 1.4.0
 
 [Русский](Guide.ru.md) · [Notion](https://app.notion.com/p/mashabela/Unibugger-441b35befbee801b93d7f17d05608ce9)
 
@@ -8,9 +8,9 @@ Use Unibugger to monitor FPS, read device logs in **Logs** and change the runnin
 
 ## Quick start
 
-1. Install the package in Unity 6.7 (6000.7.0f1) or later. For a Git installation open Window → Package Management → Package Manager, select Install package from git URL and paste `https://github.com/KurbanismailovZaur/Unibugger.git#v1.3.0`.
+1. Install the package in Unity 6.7 (6000.7.0f1) or later. For a Git installation open Window → Package Management → Package Manager, select Install package from git URL and paste `https://github.com/KurbanismailovZaur/Unibugger.git#v1.4.0`.
 2. Save this example as `Assets/GameCheats.cs`. If your code uses an assembly definition, add a reference to `Unibugger`.
-3. Enter Play Mode. Tap or click the bug icon three times. By default it starts at the top left. Select **Cheats** and set **Time scale** to 0.
+3. Enter Play Mode. Tap the bright bug icon at the top left. If it has faded, tap to wake it first. Select **Cheats** and set **Time scale** to 0.
 4. Choose Window → Unibugger → Cheats and click **Normal speed**. The running game resumes at 1. Both panels reflect the change.
 
 ```csharp
@@ -39,15 +39,15 @@ If you installed the package via Git, remove that dependency before switching to
 
 1. Open Edit → Project Settings → Package Manager → Scoped Registries.
 2. Add **OpenUPM**, set URL to `https://package.openupm.com` and add the scope `com.codomaster.unibugger`. If that registry already exists, extend its scopes.
-3. In Package Manager select Install package by name. Enter `com.codomaster.unibugger` and `1.3.0`.
+3. In Package Manager select Install package by name. Enter `com.codomaster.unibugger` and `1.4.0`.
 
 With the OpenUPM CLI, run this from your project directory.
 
 ```sh
-openupm add com.codomaster.unibugger@1.3.0
+openupm add com.codomaster.unibugger@1.4.0
 ```
 
-Unity may show **Missing Signature** for the OpenUPM download of version 1.3.0. This release has no Unity package signature. Verify the registry, package name and version against the [package manifest](../package.json). To pin a commit, replace `v1.3.0` in the Git URL with its hash.
+Unity may show **Missing Signature** for the OpenUPM download of version 1.4.0. This release has no Unity package signature. Verify the registry, package name and version against the [package manifest](../package.json). To pin a commit, replace `v1.4.0` in the Git URL with its hash.
 
 Unity installs the UI Toolkit module and Mono.Cecil. The Editor uses Cecil for managed stripping. Reference only `Unibugger` from your own assembly definitions.
 
@@ -58,28 +58,29 @@ Open **Window → Unibugger → Settings**. Unity saves changes in `ProjectSetti
 - **Development Build** is on by default. It controls Players built with Unity’s Development Build flag.
 - **Release Build** is off by default. It controls every other Player. The two checkboxes are independent. Changing Managed Code Variant does not move a build between these categories.
 - **UNIBUGGER_FORCE** takes precedence. Add it to Player Settings → Scripting Define Symbols, the active Build Profile or `BuildPlayerOptions.extraScriptingDefines` for one build.
-- **Reset Panel Settings** resets the gesture, initial tab, FPS counter and log options. It leaves the build switches and define symbols alone.
+- **Reset Panel Settings** resets the icon position and size, initial tab, FPS counter and log options. It leaves the build switches and define symbols alone.
 
 Play Mode always has the panel. In an enabled Player, the build pipeline adds a host to the build copy of the first scene and preserves marked members for the linker. The original scenes stay unchanged. For disabled builds the pipeline removes `Unibugger.Runtime.dll` and skips the host. The small API assembly can remain so calls compile. Your own cheat code belongs to your game and may still ship. Use your own assembly constraints for code you must exclude.
 
 ## Before distributing
 
-The triple-tap gesture provides no access control. Remove `UNIBUGGER_FORCE` and turn off Release Build before shipping to players. Use a disposable save when trying reset or purchase actions.
+Anyone with access to an enabled build can use the panel. Remove `UNIBUGGER_FORCE` and turn off Release Build before shipping to players. Use a disposable save when trying reset or purchase actions.
 
 <img src="Images/Settings.png" alt="Unibugger Settings" width="400">
 
 ## Open the panel
 
-Tap or click the bug icon three times. Release between taps. A drag, a long press or a gap longer than the configured interval breaks the sequence. After 1.5 seconds of inactivity the icon fades to 15% opacity. Touch it to restore full opacity. Tap **Close** to return to the game.
+Tap or click the bright, stationary bug icon once. This works at launch and after you move it. After 1.5 seconds at rest the icon fades to 25% opacity. Tap a dim icon to restore full brightness, then tap again while it is bright. Dragging, holding or stopping a gliding icon leaves the panel closed.
 
-Open **Window → Unibugger → Settings** before entering Play Mode.
+The panel background reaches every edge of the screen. Buttons, fields and lists stay inside the safe area. Tap **Close** to return to the game.
+
+Open **Window → Unibugger → Settings → Launcher** before entering Play Mode.
 
 - **Position** sets the initial corner or edge midpoint. The default is top left.
 - **Target Size** accepts 32–120 panel points and defaults to 56.
-- **Tap Interval** accepts 0.2–1 second between taps and defaults to 0.45 seconds.
 - **Open Cheats First** changes the initial tab from Logs to Cheats.
 
-Upgrading from an earlier version makes the icon visible even if **Show Tap Target** was off. The checkbox has been removed.
+Upgrading from 1.3 preserves the icon position, size and initial tab. The old tap interval is ignored.
 
 ## Move the floating controls
 
@@ -87,7 +88,7 @@ Drag the bug icon or FPS badge with your finger or mouse. Pause before releasing
 
 Positions last for the session, across scene changes and opening or closing the panel. Gestures still work at `Time.timeScale = 0`. Both controls receive [pointer input](#integrate-input), so move them away from any game buttons you need to use.
 
-<img src="Images/Floating.png" alt="Bug icon while held, next to the FPS counter" width="350"> <img src="Images/FloatingIdle.png" alt="Idle icon at 15% opacity, with FPS still readable" width="350">
+<img src="Images/Floating.png" alt="Bug icon while held, next to the FPS counter" width="350"> <img src="Images/FloatingIdle.png" alt="Idle icon at 25% opacity, with FPS still readable" width="350">
 
 ## Monitor FPS
 
@@ -103,7 +104,7 @@ Unibugger divides the number of frames by elapsed real time. The reading keeps u
 
 When **Error Alerts** is on, Unity errors, exceptions and failed assertions show a red notification. Tap it to open the latest retained error or dismiss it with ×. The notification hides message content. The Logs tab shows the unread count while you use Cheats.
 
-1. In Logs, toggle Info, Warn or Error to narrow the list. Newest messages appear first.
+1. In Logs, toggle Info, Warn or Error to narrow the list. Newest messages appear first. Each compact row shows the time to the millisecond, severity and up to two lines of the message.
 2. Enter part of the message or stack trace. Search ignores case. Clear the search to restore all matching levels.
 3. Tap a row to see its timestamp, message and available stack trace. **Copy** puts these details on the clipboard. **Back** returns to the list.
 4. **Clear** beside the severity filters empties the entire local log, including hidden rows.
@@ -125,7 +126,9 @@ Add `using Unibugger;` and put `[Cheat]` on a static method, field or property. 
 - **Number** — an int, float or double. Type the value or tap − and +. Min and Max clamp edits. Set both for a slider. Step controls the buttons and slider. It defaults to 1 and must be positive, with whole steps for int.
 - **Live readout** — a getter without a setter, a constant or a readonly field. Keep getters fast and free of side effects.
 
-The optional first argument sets the display name. **Group** sets the section. **Order** sorts within it. Search by label or group. Tap a group heading to collapse it.
+The optional first argument sets the display name. **Group** places related controls in one section. Tap its heading to collapse it. Search by label or group to expand matching sections.
+
+Set `GroupOrder` on any one member to order the entire section. Lower numbers appear first. Groups default to 0. If members specify different values, the smallest nonzero value wins. Ties use the group name. Use `Order` to arrange controls within a group.
 
 ## Bind a scene object
 
@@ -142,7 +145,7 @@ public sealed class PlayerTools : MonoBehaviour
     private void OnEnable() => DebugPanel.Register(this);
     private void OnDisable() => DebugPanel.Unregister(this);
 
-    [Cheat("Mode", Group = "Player")]
+    [Cheat("Mode", Group = "Player", GroupOrder = 1)]
     private Mode Movement { get; set; }
 
     [Cheat("Shield", Group = "Player", Order = 1)]
@@ -161,7 +164,7 @@ public sealed class PlayerTools : MonoBehaviour
 
 ## Use the Editor window
 
-Open **Window → Unibugger → Cheats**. During Play Mode, this window and the Game view share the running Editor session. They do not connect to a phone over the network. A standalone Player has its own local controls.
+Open **Window → Unibugger → Cheats**. Use the standard Unity search field, foldouts, checkboxes and numeric fields. The window follows the Editor theme, including the **Remote Configs** tab. During Play Mode, this window and the Game view share the running Editor session. A standalone Player has its own local controls.
 
 Outside Play Mode static controls are disabled by default. Set `EditMode = true` only for an action safe to run in Edit Mode. If it changes assets or scenes, handle Undo in your Editor code.
 

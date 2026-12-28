@@ -37,15 +37,11 @@
     left: 0;
 }
 .ub .ub-safe { align-items: center; justify-content: center; }
-.ub .ub-shade { background-color: rgba(5, 9, 17, 0.86); }
+.ub .ub-shade { background-color: var(--ub-bg); }
 .ub .ub-window {
-    background-color: var(--ub-bg);
     width: 100%;
-    max-width: 720px;
     height: 100%;
-    max-height: 970px;
     padding: 6px 10px 10px;
-    border-radius: 16px;
     overflow: hidden;
 }
 .ub .ub-header, .ub .ub-row, .ub .ub-tabs, .ub .ub-search, .ub .ub-alert {
@@ -57,7 +53,7 @@
 .ub .ub-title { font-size: 22px; -unity-font-style: bold; flex-grow: 1; }
 .ub .ub-launcher { background-image: url("Unibugger.png"); }
 .ub .ub-launcher.ub-idle {
-    opacity: 0.15;
+    opacity: 0.25;
     transition-property: opacity;
     transition-duration: 0.35s;
     transition-timing-function: ease-out;
@@ -129,16 +125,29 @@
     font-size: 15px;
 }
 .ub .ub-section, .ub .ub-control { flex-shrink: 0; }
-.ub .ub-control { padding: 3px 0; }
+.ub .ub-cheat-section {
+    background-color: var(--ub-panel);
+    border-color: var(--ub-line);
+    border-width: 1px;
+    margin: 0 3px 10px;
+    border-radius: 9px;
+    overflow: hidden;
+}
 .ub .ub-group {
     color: var(--ub-accent);
-    background-color: var(--ub-panel);
+    background-color: transparent;
     -unity-text-align: middle-left;
     white-space: normal;
-    font-size: 14px;
-    margin-top: 9px;
-    margin-bottom: 5px;
+    margin: 0;
 }
+.ub .ub-group-content {
+    margin: 0 5px 7px 15px;
+    padding-left: 6px;
+    border-left-width: 2px;
+    border-left-color: #3e756a;
+    flex-shrink: 0;
+}
+.ub .ub-control { padding: 1px 0; }
 .ub .ub-action { -unity-text-align: middle-left; white-space: normal; padding: 11px 15px; }
 .ub .ub-switch { width: 82px; border-radius: 22px; }
 .ub .ub-danger { background-color: #9c3846; }
@@ -199,6 +208,28 @@
 }
 .ub .ub-entry.ub-warn { border-left-color: #ffcd72; }
 .ub .ub-entry.ub-error { border-left-color: #ff7e88; }
+.ub .ub-log-entry {
+    height: 48px;
+    margin: 0;
+    padding: 2px 7px;
+    border-radius: 0;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--ub-bg);
+}
+.ub .ub-log-entry .ub-time {
+    font-size: 10px;
+    height: 13px;
+    flex-shrink: 0;
+}
+.ub .ub-log-entry .ub-message {
+    margin: 0;
+    height: 30px;
+    flex-shrink: 0;
+    font-size: 12px;
+    -unity-text-align: upper-left;
+    white-space: normal;
+    text-overflow: clip;
+}
 .ub .ub-warn .ub-time { color: #ffcd72; }
 .ub .ub-error .ub-time { color: #ff9197; }
 .ub .ub-details { background-color: var(--ub-bg); }
@@ -212,7 +243,6 @@
 }
 .ub .ub-notice, .ub .ub-dismiss { background-color: #962e41; }
 .ub .ub-dismiss { font-size: 22px; width: 44px; padding: 0; background-color: #732234; }
-.ub.ub-editor { background-color: var(--ub-bg); padding: 10px; }
 .ub .ub-remote-tab { flex-grow: 1.55; }
 .ub .ub-config-search { flex-grow: 1; flex-shrink: 1; min-width: 0; }
 .ub .ub-manage { font-size: 13px; padding: 4px 8px; }

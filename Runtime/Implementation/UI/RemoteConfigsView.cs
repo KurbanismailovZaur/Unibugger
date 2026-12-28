@@ -22,7 +22,7 @@ namespace Unibugger
         private string _query = "";
         private bool _disposed;
 
-        internal RemoteConfigsView(IRemoteConfigs source)
+        internal RemoteConfigsView(IRemoteConfigs source, int rowHeight = 64)
         {
             _source = source;
             AddToClassList("ub-page");
@@ -48,7 +48,7 @@ namespace Unibugger
 
             _summary = Ui.Text(_browser, "", "ub-summary");
             _empty = Ui.Text(_browser, "", "ub-empty");
-            _list = new ListView(_visible, 64, MakeRow, BindRow)
+            _list = new ListView(_visible, rowHeight, MakeRow, BindRow)
             {
                 selectionType = SelectionType.None,
                 virtualizationMethod = CollectionVirtualizationMethod.FixedHeight
