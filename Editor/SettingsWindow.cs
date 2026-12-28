@@ -27,7 +27,10 @@ namespace Unibugger.Editor
             content.style.paddingLeft = content.style.paddingRight = 5;
             content.style.paddingBottom = 6;
             Section(content, "Triple Tap");
-            Field(content, new EnumField("Position", _panel.position), (Enum)_panel.position,
+            Field(content, new EnumField("Position", _panel.position)
+            {
+                tooltip = "Starting position of the bug icon. Drag it in the game to move it for this session."
+            }, (Enum)_panel.position,
                 v => _panel.position = (TapPosition)v);
             var size = new SliderInt("Target Size (pt)", 32, 120) { showInputField = true };
             Field(content, size, _panel.size, v => _panel.size = v);
@@ -37,7 +40,6 @@ namespace Unibugger.Editor
                 _panel.interval = Mathf.Round(v * 100) / 100;
                 interval.SetValueWithoutNotify(_panel.interval);
             });
-            Field(content, new Toggle("Show Tap Target"), _panel.showTarget, v => _panel.showTarget = v);
             Field(content, new Toggle("Open Cheats First"), _panel.startOnCheats, v => _panel.startOnCheats = v);
 
             Section(content, "Performance");

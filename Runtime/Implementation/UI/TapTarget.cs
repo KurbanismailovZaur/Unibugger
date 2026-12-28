@@ -1,107 +1,59 @@
 using System;
 using UnityEngine;
-using UnityEngine.UIElements;
 
 namespace Unibugger
 {
-    internal sealed class TapTarget : VisualElement
+    internal sealed class TapTarget : FloatingControl
     {
+        private const float IdleDelay = 1.5f;
         private readonly TapSequence _sequence = new();
         private readonly Action _open;
         private readonly float _interval;
-        private int _pointer = -1;
-        private Vector2 _start;
-        private double _down;
+        private float _idleTime;
 
         internal TapTarget(PanelOptions options, Action open)
+            : base(Vector2.one * options.size, Anchor(options.position), (Vector2.one - 2 * Anchor(options.position)) * 8)
         {
             _open = open;
             _interval = options.interval;
             name = "UnibuggerTapTarget";
-            style.position = Position.Absolute;
-            int size = options.size;
-            style.width = style.height = size;
-            var anchor = options.position;
-            if (anchor is TapPosition.TopLeft or TapPosition.MiddleLeft or TapPosition.BottomLeft)
-                style.left = 0;
-            else if (anchor is TapPosition.TopRight or TapPosition.MiddleRight or TapPosition.BottomRight)
-                style.right = 0;
-            else
-            {
-                style.left = Length.Percent(50);
-                style.marginLeft = -size / 2f;
-            }
-
-            if (anchor is TapPosition.TopLeft or TapPosition.TopCenter or TapPosition.TopRight)
-                style.top = 0;
-            else if (anchor is TapPosition.BottomLeft or TapPosition.BottomCenter or TapPosition.BottomRight)
-                style.bottom = 0;
-            else
-            {
-                style.top = Length.Percent(50);
-                style.marginTop = -size / 2f;
-            }
-
-            if (options.showTarget)
-                Ui.Text(this, "•••", "ub-marker");
-            RegisterCallback<PointerDownEvent>(Begin);
-            RegisterCallback<PointerMoveEvent>(Move);
-            RegisterCallback<PointerUpEvent>(End);
-            RegisterCallback<PointerCancelEvent>(_ => Reset());
-            RegisterCallback<PointerCaptureOutEvent>(e =>
-            {
-                if (_pointer == e.pointerId)
-                    Reset();
-            });
+            AddToClassList("ub-launcher");
         }
 
-        private void Begin(PointerDownEvent e)
+        private static Vector2 Anchor(TapPosition position) => position switch
         {
-            if (_pointer >= 0 || !e.isPrimary || e.button != 0)
-            {
-                Reset();
-                return;
-            }
+            TapPosition.TopCenter => new Vector2(0.5f, 0),
+            TapPosition.TopRight => Vector2.right,
+            TapPosition.MiddleLeft => new Vector2(0, 0.5f),
+            TapPosition.MiddleRight => new Vector2(1, 0.5f),
+            TapPosition.BottomLeft => Vector2.up,
+            TapPosition.BottomCenter => new Vector2(0.5f, 1),
+            TapPosition.BottomRight => Vector2.one,
+            _ => Vector2.zero
+        };
 
-            _pointer = e.pointerId;
-            _start = e.position;
-            _down = Time.realtimeSinceStartupAsDouble;
-            this.CapturePointer(_pointer);
-            e.StopPropagation();
+        internal override void Advance(float seconds)
+        {
+            base.Advance(seconds);
+            if (Active || _idleTime >= IdleDelay)
+                return;
+            _idleTime += seconds;
+            if (_idleTime >= IdleDelay)
+                AddToClassList("ub-idle");
         }
 
-        private void Move(PointerMoveEvent e)
+        protected override void OnPress()
         {
-            if (_pointer == e.pointerId && ((Vector2)e.position - _start).sqrMagnitude > 18 * 18)
-                Reset();
+            _idleTime = 0;
+            RemoveFromClassList("ub-idle");
         }
 
-        private void End(PointerUpEvent e)
+        protected override void OnTap(double now)
         {
-            if (_pointer != e.pointerId)
-                return;
-            e.StopPropagation();
-            double now = Time.realtimeSinceStartupAsDouble;
-            if (e.button != 0 || now - _down > 0.5 || !worldBound.Contains(e.position)
-                || ((Vector2)e.position - _start).sqrMagnitude > 18 * 18)
-            {
-                Reset();
-                return;
-            }
-
-            _pointer = -1;
-            this.ReleasePointer(e.pointerId);
             if (_sequence.Tap(now, _interval))
                 _open();
         }
 
-        internal void Reset()
-        {
-            _sequence.Reset();
-            int id = _pointer;
-            _pointer = -1;
-            if (id >= 0)
-                this.ReleasePointer(id);
-        }
+        protected override void OnInterrupted() => _sequence.Reset();
     }
 }

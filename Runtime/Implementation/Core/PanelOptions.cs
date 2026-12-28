@@ -17,7 +17,6 @@ namespace Unibugger
         public int capacity = 500;
         public bool showErrors = true;
         public bool showFps;
-        public bool showTarget;
         public bool startOnCheats;
 
         internal PanelOptions Snapshot() => new()
@@ -28,7 +27,6 @@ namespace Unibugger
             capacity = Mathf.Clamp(capacity, 20, 5000),
             showErrors = showErrors,
             showFps = showFps,
-            showTarget = showTarget,
             startOnCheats = startOnCheats
         };
     }

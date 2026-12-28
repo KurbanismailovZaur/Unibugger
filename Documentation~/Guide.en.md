@@ -1,4 +1,4 @@
-# Unibugger 1.2.0
+# Unibugger 1.3.0
 
 [Русский](Guide.ru.md) · [Notion](https://app.notion.com/p/mashabela/Unibugger-441b35befbee801b93d7f17d05608ce9)
 
@@ -10,7 +10,7 @@ Use Unibugger to monitor FPS, read device logs in **Logs** and change the runnin
 
 1. Install the package in Unity 6.7 (6000.7.0f1) or later. For a Git installation open Window → Package Management → Package Manager, select Install package from git URL and paste `https://github.com/KurbanismailovZaur/Unibugger.git#main`.
 2. Save this example as `Assets/GameCheats.cs`. If your code uses an assembly definition, add a reference to `Unibugger`.
-3. Enter Play Mode. Triple-tap the top-left corner of the safe area or click it three times. Select **Cheats** and set **Time scale** to 0.
+3. Enter Play Mode. Tap or click the bug icon three times. By default it starts at the top left. Select **Cheats** and set **Time scale** to 0.
 4. Choose Window → Unibugger → Cheats and click **Normal speed**. The running game resumes at 1. Both panels reflect the change.
 
 ```csharp
@@ -39,15 +39,15 @@ If you installed the package via Git, remove that dependency before switching to
 
 1. Open Edit → Project Settings → Package Manager → Scoped Registries.
 2. Add **OpenUPM**, set URL to `https://package.openupm.com` and add the scope `com.codomaster.unibugger`. If that registry already exists, extend its scopes.
-3. In Package Manager select Install package by name. Enter `com.codomaster.unibugger` and `1.2.0`.
+3. In Package Manager select Install package by name. Enter `com.codomaster.unibugger` and `1.3.0`.
 
 With the OpenUPM CLI, run this from your project directory.
 
 ```sh
-openupm add com.codomaster.unibugger@1.2.0
+openupm add com.codomaster.unibugger@1.3.0
 ```
 
-Unity may show **Missing Signature** for the OpenUPM download of version 1.2.0. This release has no Unity package signature. Verify the registry, package name and version against the [package manifest](../package.json). To pin a commit, replace `main` in the Git URL with its hash.
+Unity may show **Missing Signature** for the OpenUPM download of version 1.3.0. This release has no Unity package signature. Verify the registry, package name and version against the [package manifest](../package.json). To pin a commit, replace `main` in the Git URL with its hash.
 
 Unity installs the UI Toolkit module and Mono.Cecil. The Editor uses Cecil for managed stripping. Reference only `Unibugger` from your own assembly definitions.
 
@@ -64,25 +64,33 @@ Play Mode always has the panel. In an enabled Player, the build pipeline adds a 
 
 ## Before distributing
 
-The gesture hides a button. It provides no access control. Remove `UNIBUGGER_FORCE` and turn off Release Build before shipping to players. Use a disposable save when trying reset or purchase actions.
+The triple-tap gesture provides no access control. Remove `UNIBUGGER_FORCE` and turn off Release Build before shipping to players. Use a disposable save when trying reset or purchase actions.
 
 <img src="Images/Settings.png" alt="Unibugger Settings" width="400">
 
 ## Open the panel
 
-Tap three times in the same activation zone. By default it is an invisible 56-point square in the top-left corner of the safe area. Release between taps. Mouse clicks work too. A drag, a long press or a gap longer than the configured interval breaks the sequence. The gesture works when `Time.timeScale` is zero.
+Tap or click the bug icon three times. Release between taps. A drag, a long press or a gap longer than the configured interval breaks the sequence. After 1.5 seconds of inactivity the icon fades to 15% opacity. Touch it to restore full opacity. Tap **Close** to return to the game.
 
 Open **Window → Unibugger → Settings** before entering Play Mode.
 
-- **Position** selects a corner or the midpoint of any edge. Move it away from important game buttons. The zone consumes UI input even when invisible.
-- **Target Size** accepts 32–120 panel points. **Tap Interval** accepts 0.2–1 second between taps and defaults to 0.45 seconds.
-- **Show Tap Target** marks the zone with three dots. **Open Cheats First** changes the initial tab from Logs to Cheats.
-- The panel follows safe-area changes and rotation. It leaves the game clock running. Tap **Close** to return to the game.
+- **Position** sets the initial corner or edge midpoint. The default is top left.
+- **Target Size** accepts 32–120 panel points and defaults to 56.
+- **Tap Interval** accepts 0.2–1 second between taps and defaults to 0.45 seconds.
+- **Open Cheats First** changes the initial tab from Logs to Cheats.
+
+Upgrading from an earlier version makes the icon visible even if **Show Tap Target** was off. The checkbox has been removed.
+
+## Move the floating controls
+
+Drag the bug icon or FPS badge with your finger or mouse. Pause before releasing for precise placement. Flick either control to let it glide, then touch it to stop it. Both controls stay inside the safe area, including after you rotate the device.
+
+Positions last for the session, across scene changes and opening or closing the panel. Gestures still work at `Time.timeScale = 0`. Both controls receive [pointer input](#integrate-input), so move them away from any game buttons you need to use.
 
 ## Monitor FPS
 
 1. Open the panel in the game and tap **FPS Off** next to **Close**. The button shows the average frame rate over the last half second.
-2. Tap **Close**. The reading stays on the right inside the safe area. Touches pass through to the game.
+2. Tap **Close**. The floating counter starts on the right. Drag it to a convenient spot.
 3. To stop measuring, open any in-game tab and tap the button showing the frame rate.
 
 This choice lasts for the session, including scene changes. To see the counter at every launch, enable **Window → Unibugger → Settings → Performance → Show FPS on Start**. It defaults to off. Builds without the panel also exclude the counter.
@@ -175,6 +183,6 @@ A new registration replaces the old one. Unregistering the previous instance lea
 
 ## Integrate input
 
-Use `DebugPanel.OpenLogs()`, `OpenCheats()` or `Close()` on the main thread after startup. Check `DebugPanel.IsEnabled` before allocating a dedicated cheat object. `IsOpen` reports visibility. If gameplay polls raw input, skip gameplay commands when `DebugPanel.BlocksInput` is true. Before starting a gesture, check `DebugPanel.BlocksPointer(screenPosition)` with pixels measured from the bottom left. This also covers the closed panel’s tap target and alert.
+Use `DebugPanel.OpenLogs()`, `OpenCheats()` or `Close()` on the main thread after startup. Check `DebugPanel.IsEnabled` before allocating a dedicated cheat object. `IsOpen` reports visibility. If gameplay polls raw input, skip gameplay commands when `DebugPanel.BlocksInput` is true. Before starting a gesture, check `DebugPanel.BlocksPointer(screenPosition)` with pixels measured from the bottom left. With the panel closed, this covers the bug icon, the visible FPS badge, the error alert and pointer capture during dragging.
 
 <img src="Images/Cheats.png" alt="Cheats" width="260">

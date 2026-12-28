@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.3.0] - 2026-12-28
+
+### Added
+
+- Drag the bug icon and FPS counter independently with a finger or mouse. Flick either one to let it glide. Both stay inside the safe area after rotation and keep their positions across scenes in the same session.
+- The bug icon fades to 15% opacity when idle. Touch it to restore full opacity and triple-tap it to open the panel.
+
+### Changed
+
+- The bug icon replaces the three dots and the invisible activation zone. The **Show Tap Target** option is retired. **Position** sets the initial location.
+- The floating FPS counter now receives pointer input for dragging. Games polling raw input can check `DebugPanel.BlocksPointer` before starting a gesture.
+
 ## [1.2.0] - 2026-12-28
 
 ### Added

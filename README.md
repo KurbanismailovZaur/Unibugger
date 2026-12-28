@@ -1,6 +1,6 @@
 # Unibugger
 
-Monitor FPS, read Unity logs and change game values on a phone. Triple-tap a corner or the middle of an edge to open the panel. Run the same cheats from the Unity Editor during Play Mode. Both interfaces use UI Toolkit.
+Monitor FPS, read Unity logs and change game values on a phone. Triple-tap the floating bug icon to open the panel. Run the same cheats from the Unity Editor during Play Mode. Both interfaces use UI Toolkit.
 
 [Documentation in Notion](https://app.notion.com/p/mashabela/Unibugger-441b35befbee801b93d7f17d05608ce9) · [English guide](Documentation~/Guide.en.md) · [Руководство на русском](Documentation~/Guide.ru.md) · [OpenUPM](https://openupm.com/packages/com.codomaster.unibugger/)
 
@@ -10,12 +10,12 @@ Monitor FPS, read Unity logs and change game values on a phone. Triple-tap a cor
   <img src="Documentation~/Images/RemoteConfigs.png" alt="Compare local and fetched values and try an override" width="245">
 </p>
 
-## Install Unibugger 1.2.0
+## Install Unibugger 1.3.0
 
 Requires **Unity 6.7 (6000.7.0f1) or later**. Choose one installation method.
 
 - **Git** — In Package Manager, select **Install package from git URL** and paste `https://github.com/KurbanismailovZaur/Unibugger.git#main`.
-- **OpenUPM** — Add `com.codomaster.unibugger` to the OpenUPM scopes and install the package by name. With the CLI, run `openupm add com.codomaster.unibugger@1.2.0`.
+- **OpenUPM** — Add `com.codomaster.unibugger` to the OpenUPM scopes and install the package by name. With the CLI, run `openupm add com.codomaster.unibugger@1.3.0`.
 
 Unity installs the UI Toolkit module and Mono.Cecil. If you use assembly definitions, reference `Unibugger`. No scene changes are required.
 
@@ -43,11 +43,17 @@ public static class GameCheats
 }
 ```
 
-1. Enter Play Mode. Tap or click the **top-left corner** three times and open **Cheats**.
+1. Enter Play Mode. Tap or click the bug icon three times and open **Cheats**. By default the icon starts at the top left.
 2. Drag **Time scale** to zero.
 3. Choose **Window → Unibugger → Cheats**. Press **Normal speed** and watch the slider return to one.
 
 To try the same controls without writing code, import **Quick Start** from the Samples tab in Package Manager. Look for **Time scale** and **Normal speed** under **World**. In Play Mode, click **Add 50 coins** in the Editor and check that **Coins** changes from 100 to 150 in the Game view.
+
+## Floating controls
+
+Drag the bug icon or the FPS counter to move it away from a game button. A quick flick lets it glide. Both stay inside the safe area, including after rotation. Their positions last for the current session. When idle, the bug icon fades to 15% opacity. Touch it to bring it back to full brightness.
+
+Both controls receive pointer input. Games that read raw input should check `DebugPanel.BlocksPointer(screenPosition)` before starting a gesture. The [input guide](Documentation~/Guide.en.md#integrate-input) covers screen coordinates and panel state.
 
 ## Monitor FPS
 
@@ -78,7 +84,7 @@ With [Unifetch](https://github.com/KurbanismailovZaur/Unifetch), reference `Unif
 
 ## Build settings
 
-Choose **Window → Unibugger → Settings** to move the tap zone, adjust timing, select the initial tab and configure alerts. Share `ProjectSettings/Unibugger.asset` with your team.
+Choose **Window → Unibugger → Settings** to set the initial icon position and size, adjust timing, select the initial tab and configure alerts. Share `ProjectSettings/Unibugger.asset` with your team.
 
 | Context | Default |
 | --- | --- |
@@ -88,6 +94,6 @@ Choose **Window → Unibugger → Settings** to move the tap zone, adjust timing
 
 The two build switches are independent. `UNIBUGGER_FORCE` in Scripting Define Symbols overrides both. **Remove that symbol and turn off Release Build before distributing your game.** The gesture is not access control. Disabled builds exclude the runtime panel assembly and host. The public API and your own game code can remain.
 
-<img src="Documentation~/Images/Settings.png" alt="Unity Editor settings for the tap zone, FPS, alerts and build selection" width="400">
+<img src="Documentation~/Images/Settings.png" alt="Unity Editor settings for the bug icon, FPS, alerts and build selection" width="400">
 
 [MIT license](LICENSE.md) · [Changelog](CHANGELOG.md)

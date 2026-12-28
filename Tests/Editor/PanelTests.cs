@@ -23,9 +23,10 @@ namespace Unibugger.Tests
             var options = new PanelOptions();
             var root = new VisualElement();
             var fps = new FpsDisplay(root, options);
-            var overlay = root.Q<Label>(className: "ub-fps");
+            var overlay = root.Q<FpsDisplay>(className: "ub-fps");
             Assert.That(overlay.style.display.value, Is.EqualTo(DisplayStyle.None));
-            Assert.That(overlay.pickingMode, Is.EqualTo(PickingMode.Ignore));
+            Assert.That(overlay.pickingMode, Is.EqualTo(PickingMode.Position));
+            Assert.That(overlay.Q<Label>().pickingMode, Is.EqualTo(PickingMode.Ignore));
 
             fps.AddButton(root);
             fps.SetWindowOpen(true);
@@ -45,9 +46,29 @@ namespace Unibugger.Tests
             var options = new PanelOptions { showFps = true }.Snapshot();
             var root = new VisualElement();
             var fps = new FpsDisplay(root, options);
-            Assert.That(root.Q<Label>().style.display.value, Is.EqualTo(DisplayStyle.Flex));
+            Assert.That(fps.style.display.value, Is.EqualTo(DisplayStyle.Flex));
             fps.Toggle();
             Assert.That(options.showFps, Is.True);
+        }
+
+        [Test]
+        public void LauncherRemainsInteractiveAfterFadingAndClosingTheWindow()
+        {
+            var root = new VisualElement();
+            var overlay = new PanelOverlay(root, new PanelOptions { showFps = true }, _ => { }, () => { });
+            overlay.Resize(new Vector2(390, 844));
+            var target = root.Q<TapTarget>();
+            Assert.That(target.ClassListContains("ub-launcher"), Is.True);
+            Assert.That(target.ClassListContains("ub-idle"), Is.False);
+            overlay.Advance(2);
+            Assert.That(target.ClassListContains("ub-idle"), Is.True);
+            Assert.That(target.pickingMode, Is.EqualTo(PickingMode.Position));
+            overlay.SetWindowOpen(true);
+            Assert.That(target.style.display.value, Is.EqualTo(DisplayStyle.None));
+            Assert.That(overlay.Fps.style.display.value, Is.EqualTo(DisplayStyle.None));
+            overlay.SetWindowOpen(false);
+            Assert.That(target.style.display.value, Is.EqualTo(DisplayStyle.Flex));
+            Assert.That(overlay.Fps.style.display.value, Is.EqualTo(DisplayStyle.Flex));
         }
 
         [Test]

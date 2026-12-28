@@ -55,17 +55,23 @@
 }
 .ub .ub-header { margin: 0 0 5px 3px; }
 .ub .ub-title { font-size: 22px; -unity-font-style: bold; flex-grow: 1; }
+.ub .ub-launcher { background-image: url("Unibugger.png"); }
+.ub .ub-launcher.ub-idle {
+    opacity: 0.15;
+    transition-property: opacity;
+    transition-duration: 0.35s;
+    transition-timing-function: ease-out;
+}
 .ub .ub-fps {
-    position: absolute;
-    right: 10px;
-    min-width: 64px;
-    padding: 4px 9px;
-    border-radius: 8px;
+    border-radius: 12px;
     background-color: rgba(17, 21, 30, 0.88);
+}
+.ub .ub-fps-text {
+    flex-grow: 1;
     color: var(--ub-accent);
     -unity-font-style: bold;
     -unity-text-align: middle-center;
-    font-size: 13px;
+    font-size: 14px;
 }
 .ub .ub-fps-button { padding: 4px 0; font-size: 14px; }
 .ub .ub-close { background-color: var(--ub-panel); color: var(--ub-muted); }
@@ -206,13 +212,6 @@
 }
 .ub .ub-notice, .ub .ub-dismiss { background-color: #962e41; }
 .ub .ub-dismiss { font-size: 22px; width: 44px; padding: 0; background-color: #732234; }
-.ub .ub-marker {
-    height: 100%;
-    color: var(--ub-accent);
-    background-color: rgba(16, 23, 33, 0.77);
-    border-radius: 12px;
-    -unity-text-align: middle-center;
-}
 .ub.ub-editor { background-color: var(--ub-bg); padding: 10px; }
 .ub .ub-remote-tab { flex-grow: 1.55; }
 .ub .ub-config-search { flex-grow: 1; flex-shrink: 1; min-width: 0; }

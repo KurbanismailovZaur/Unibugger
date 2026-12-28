@@ -3,8 +3,8 @@ using UnityEngine.UIElements;
 
 namespace Unibugger
 {
-    // Пока панель открыта, показываем значение прямо на кнопке. В игре остаётся только текст без захвата ввода.
-    internal sealed class FpsDisplay
+    // Пока панель открыта, показываем значение прямо на кнопке. Поверх игры доступна отдельная плашка для перетаскивания.
+    internal sealed class FpsDisplay : FloatingControl
     {
         private const int IntervalMs = 500;
 
@@ -18,11 +18,14 @@ namespace Unibugger
         private int _fps;
 
         internal FpsDisplay(VisualElement safeArea, PanelOptions options)
+            : base(new Vector2(80, 36), Vector2.right,
+                new Vector2(-8, options.position == TapPosition.TopRight ? Mathf.Max(68, options.size + 16) : 68))
         {
-            _overlay = Ui.Text(safeArea, "", "ub-fps");
-            // Оставляем место под уведомлением и под увеличенной зоной жеста.
-            _overlay.style.top = options.position == TapPosition.TopRight ? Mathf.Max(68, options.size + 8) : 68;
-            SetEnabled(options.showFps);
+            name = "UnibuggerFps";
+            AddToClassList("ub-fps");
+            _overlay = Ui.Text(this, "", "ub-fps-text");
+            safeArea.Add(this);
+            SetMeasuring(options.showFps);
         }
 
         internal void AddButton(VisualElement header)
@@ -38,9 +41,9 @@ namespace Unibugger
             Refresh();
         }
 
-        internal void Toggle() => SetEnabled(!_enabled);
+        internal void Toggle() => SetMeasuring(!_enabled);
 
-        private void SetEnabled(bool enabled)
+        private void SetMeasuring(bool enabled)
         {
             _enabled = enabled;
             if (!enabled)
@@ -90,7 +93,7 @@ namespace Unibugger
 
         private void Refresh()
         {
-            _overlay.Show(_enabled && !_windowOpen);
+            SetVisible(_enabled && !_windowOpen);
             if (_button == null)
                 return;
             _button.EnableInClassList("ub-on", _enabled);

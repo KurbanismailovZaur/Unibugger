@@ -19,10 +19,7 @@ namespace Unibugger
         private VisualElement _root;
         private VisualElement _safe;
         private VisualElement _shade;
-        private TapTarget _target;
-        private FpsDisplay _fps;
-        private VisualElement _alert;
-        private Button _notice;
+        private PanelOverlay _overlay;
         private Button _logsButton;
         private Button _cheatsButton;
         private LogsView _logs;
@@ -94,18 +91,7 @@ namespace Unibugger
 
             _safe = Ui.Box(_root, "ub-safe");
             _safe.pickingMode = PickingMode.Ignore;
-            _target = new TapTarget(_options, () => Open(_options.startOnCheats));
-            _safe.Add(_target);
-            _fps = new FpsDisplay(_safe, _options);
-            _alert = Ui.Box(_safe, "ub-alert");
-            if (_options.position == TapPosition.TopCenter)
-            {
-                _alert.style.top = StyleKeyword.Auto;
-                _alert.style.bottom = 10;
-            }
-            _notice = Ui.Button(_alert, "", () => Open(false), "ub-notice");
-            Ui.Button(_alert, "×", () => _buffer.Acknowledge(), "ub-dismiss");
-            _alert.Show(false);
+            _overlay = new PanelOverlay(_safe, _options, Open, () => _buffer.Acknowledge());
             _root.RegisterCallback<KeyDownEvent>(e =>
             {
                 if (e.keyCode == KeyCode.Escape && IsOpen)
@@ -118,6 +104,9 @@ namespace Unibugger
         {
             if (_root?.panel == null)
                 return false;
+
+            if (_overlay.Held)
+                return true;
 
             screenPosition.y = Screen.height - screenPosition.y;
             var point = RuntimePanelUtils.ScreenToPanel(_root.panel, screenPosition);
@@ -140,7 +129,7 @@ namespace Unibugger
             _safe.style.top = (screen.y - area.yMax) / scale;
             _safe.style.right = (screen.x - area.xMax) / scale;
             _safe.style.bottom = area.yMin / scale;
-            _target.Reset();
+            _overlay.Resize(area.size / scale);
         }
 
         private void Update()
@@ -148,6 +137,8 @@ namespace Unibugger
             if (Current != this)
                 return;
             Resize();
+            if (!IsOpen)
+                _overlay.Advance(Time.unscaledDeltaTime);
             int unread = _buffer.Unread;
             if (_unread == unread)
                 return;
@@ -157,16 +148,22 @@ namespace Unibugger
 
         private void OnApplicationPause(bool paused)
         {
-            if (!paused)
-                _fps?.RestartSample();
+            if (paused)
+                _overlay?.Cancel();
+            else
+                _overlay?.Fps.RestartSample();
+        }
+
+        private void OnApplicationFocus(bool focused)
+        {
+            if (!focused)
+                _overlay?.Cancel();
         }
 
         private void UpdateNotification()
         {
             bool notify = _options.showErrors && _unread > 0;
-            _alert.Show(notify && !IsOpen);
-            if (notify)
-                _notice.text = _unread == 1 ? "1 error  ·  View logs" : $"{_unread} errors  ·  View logs";
+            _overlay.ShowAlert(notify && !IsOpen ? _unread : 0);
             if (_logsButton != null)
                 _logsButton.text = notify ? $"Logs  ({_unread})" : "Logs";
         }
@@ -179,7 +176,7 @@ namespace Unibugger
             var frame = Ui.Box(_safe, "ub-window");
             var header = Ui.Box(frame, "ub-header");
             Ui.Text(header, "Unibugger", "ub-title");
-            _fps.AddButton(header);
+            _overlay.Fps.AddButton(header);
             Ui.Button(header, "Close", Close, "ub-close");
             var tabs = Ui.Box(frame, "ub-tabs");
             _logsButton = Ui.Button(tabs, "Logs", () => Open(false), "ub-tab");
@@ -194,9 +191,7 @@ namespace Unibugger
             if (_shade == null)
                 CreateWindow();
             IsOpen = DebugPanel.IsOpen = true;
-            _fps.SetWindowOpen(true);
-            _target.Reset();
-            _target.Show(false);
+            _overlay.SetWindowOpen(true);
             _shade.Show(true);
             _logs.parent.Show(true);
         }
@@ -260,7 +255,7 @@ namespace Unibugger
                 return;
 
             IsOpen = DebugPanel.IsOpen = false;
-            _fps.SetWindowOpen(false);
+            _overlay.SetWindowOpen(false);
             DebugPanel.closedFrame = Time.frameCount;
             _remote.Close();
             _cheats?.CancelConfirmations();
@@ -268,7 +263,6 @@ namespace Unibugger
             _logs.Show(false);
             _shade.Show(false);
             _logs.parent.Show(false);
-            _target.Show(true);
             _unread = _buffer.Unread;
             UpdateNotification();
         }
