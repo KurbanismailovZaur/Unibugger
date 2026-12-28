@@ -11,5 +11,9 @@
     "optionalUnityReferences": [
         "TestAssemblies"
     ],
+    "versionDefines": [
+        { "name": "com.unity.test-framework", "expression": "1.0.0", "define": "UNIBUGGER_TEST_FRAMEWORK" }
+    ],
+    "defineConstraints": ["UNIBUGGER_TEST_FRAMEWORK"],
     "autoReferenced": false
 }

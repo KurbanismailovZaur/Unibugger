@@ -16,6 +16,7 @@ namespace Unibugger
         public float interval = 0.45f;
         public int capacity = 500;
         public bool showErrors = true;
+        public bool showFps;
         public bool showTarget;
         public bool startOnCheats;
 
@@ -26,6 +27,7 @@ namespace Unibugger
             interval = Mathf.Clamp(interval, 0.2f, 1),
             capacity = Mathf.Clamp(capacity, 20, 5000),
             showErrors = showErrors,
+            showFps = showFps,
             showTarget = showTarget,
             startOnCheats = startOnCheats
         };

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Unibugger.Tests
 {
@@ -14,6 +15,39 @@ namespace Unibugger.Tests
 
             [Cheat]
             public void Advance() => Level++;
+        }
+
+        [Test]
+        public void FpsStartsHiddenAndToggleDoesNotChangeTheNextSession()
+        {
+            var options = new PanelOptions();
+            var root = new VisualElement();
+            var fps = new FpsDisplay(root, options);
+            var overlay = root.Q<Label>(className: "ub-fps");
+            Assert.That(overlay.style.display.value, Is.EqualTo(DisplayStyle.None));
+            Assert.That(overlay.pickingMode, Is.EqualTo(PickingMode.Ignore));
+
+            fps.AddButton(root);
+            fps.SetWindowOpen(true);
+            fps.Toggle();
+            Assert.That(root.Q<Button>().ClassListContains("ub-on"), Is.True);
+            Assert.That(overlay.style.display.value, Is.EqualTo(DisplayStyle.None));
+            fps.SetWindowOpen(false);
+            Assert.That(overlay.style.display.value, Is.EqualTo(DisplayStyle.Flex));
+            Assert.That(options.showFps, Is.False);
+            fps.Toggle();
+            Assert.That(overlay.style.display.value, Is.EqualTo(DisplayStyle.None));
+        }
+
+        [Test]
+        public void FpsCanStartBeforeOpeningThePanel()
+        {
+            var options = new PanelOptions { showFps = true }.Snapshot();
+            var root = new VisualElement();
+            var fps = new FpsDisplay(root, options);
+            Assert.That(root.Q<Label>().style.display.value, Is.EqualTo(DisplayStyle.Flex));
+            fps.Toggle();
+            Assert.That(options.showFps, Is.True);
         }
 
         [Test]

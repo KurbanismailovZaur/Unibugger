@@ -55,6 +55,19 @@
 }
 .ub .ub-header { margin: 0 0 5px 3px; }
 .ub .ub-title { font-size: 22px; -unity-font-style: bold; flex-grow: 1; }
+.ub .ub-fps {
+    position: absolute;
+    right: 10px;
+    min-width: 64px;
+    padding: 4px 9px;
+    border-radius: 8px;
+    background-color: rgba(17, 21, 30, 0.88);
+    color: var(--ub-accent);
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    font-size: 13px;
+}
+.ub .ub-fps-button { padding: 4px 0; font-size: 14px; }
 .ub .ub-close { background-color: var(--ub-panel); color: var(--ub-muted); }
 .ub .ub-tabs { background-color: var(--ub-panel); border-radius: 12px; }
 .ub .ub-tab, .ub .ub-filter, .ub .ub-flex, .ub .ub-danger {

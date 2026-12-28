@@ -40,6 +40,12 @@ namespace Unibugger.Editor
             Field(content, new Toggle("Show Tap Target"), _panel.showTarget, v => _panel.showTarget = v);
             Field(content, new Toggle("Open Cheats First"), _panel.startOnCheats, v => _panel.startOnCheats = v);
 
+            Section(content, "Performance");
+            Field(content, new Toggle("Show FPS on Start")
+            {
+                tooltip = "Show the frame rate when the game starts. The in-game FPS button affects this session only."
+            }, _panel.showFps, v => _panel.showFps = v);
+
             Section(content, "Logs");
             Field(content, new Toggle("Error Alerts"), _panel.showErrors, v => _panel.showErrors = v);
             var count = new IntegerField("Log Capacity") { isDelayed = true, tooltip = "20 – 5000 entries" };

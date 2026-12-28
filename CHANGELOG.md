@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.2.0] - 2026-12-28
+
+### Added
+
+- **Show FPS on Start** in **Window → Unibugger → Settings**. The counter defaults to off, including for existing projects.
+- Tap **FPS Off** in the in-game header to show the frame rate for this session. Tap the reading to turn it off. The counter works at zero time scale and lets touches pass through when the panel is closed.
+
+### Fixed
+
+- Projects without Unity Test Framework skip the optional Editor test assembly, avoiding missing NUnit references when the package is embedded.
+
 ## [1.1.0] - 2026-12-27
 
 ### Added

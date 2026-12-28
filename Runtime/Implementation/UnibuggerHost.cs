@@ -20,6 +20,7 @@ namespace Unibugger
         private VisualElement _safe;
         private VisualElement _shade;
         private TapTarget _target;
+        private FpsDisplay _fps;
         private VisualElement _alert;
         private Button _notice;
         private Button _logsButton;
@@ -95,6 +96,7 @@ namespace Unibugger
             _safe.pickingMode = PickingMode.Ignore;
             _target = new TapTarget(_options, () => Open(_options.startOnCheats));
             _safe.Add(_target);
+            _fps = new FpsDisplay(_safe, _options);
             _alert = Ui.Box(_safe, "ub-alert");
             if (_options.position == TapPosition.TopCenter)
             {
@@ -153,6 +155,12 @@ namespace Unibugger
             UpdateNotification();
         }
 
+        private void OnApplicationPause(bool paused)
+        {
+            if (!paused)
+                _fps?.RestartSample();
+        }
+
         private void UpdateNotification()
         {
             bool notify = _options.showErrors && _unread > 0;
@@ -171,6 +179,7 @@ namespace Unibugger
             var frame = Ui.Box(_safe, "ub-window");
             var header = Ui.Box(frame, "ub-header");
             Ui.Text(header, "Unibugger", "ub-title");
+            _fps.AddButton(header);
             Ui.Button(header, "Close", Close, "ub-close");
             var tabs = Ui.Box(frame, "ub-tabs");
             _logsButton = Ui.Button(tabs, "Logs", () => Open(false), "ub-tab");
@@ -185,6 +194,7 @@ namespace Unibugger
             if (_shade == null)
                 CreateWindow();
             IsOpen = DebugPanel.IsOpen = true;
+            _fps.SetWindowOpen(true);
             _target.Reset();
             _target.Show(false);
             _shade.Show(true);
@@ -250,6 +260,7 @@ namespace Unibugger
                 return;
 
             IsOpen = DebugPanel.IsOpen = false;
+            _fps.SetWindowOpen(false);
             DebugPanel.closedFrame = Time.frameCount;
             _remote.Close();
             _cheats?.CancelConfirmations();

@@ -1,8 +1,8 @@
-# Unibugger 1.1.0
+# Unibugger 1.2.0
 
 [Русский](Guide.ru.md) · [Notion](https://app.notion.com/p/mashabela/Unibugger-441b35befbee801b93d7f17d05608ce9)
 
-Unibugger 1.1.0 adds two built-in tabs and an optional **Remote Configs** tab to your Unity game. Use **Logs** to see what happened on a device and **Cheats** to change the running game. The Editor window uses the same values and actions.
+Use Unibugger to monitor FPS, read device logs in **Logs** and change the running game in **Cheats**. The **Remote Configs** tab appears when you register a source. The Editor window uses the same values and actions.
 
 [GitHub](https://github.com/KurbanismailovZaur/Unibugger) · [OpenUPM](https://openupm.com/packages/com.codomaster.unibugger/)
 
@@ -35,19 +35,19 @@ To try the same controls without writing code, import **Quick Start** from the S
 
 ## Install with OpenUPM
 
-Once version 1.1.0 is available in the registry, use one installation method per project. If you installed the package via Git, remove that dependency before switching to the registry.
+If you installed the package via Git, remove that dependency before switching to the registry.
 
 1. Open Edit → Project Settings → Package Manager → Scoped Registries.
 2. Add **OpenUPM**, set URL to `https://package.openupm.com` and add the scope `com.codomaster.unibugger`. If that registry already exists, extend its scopes.
-3. In Package Manager select Install package by name. Enter `com.codomaster.unibugger` and `1.1.0`.
+3. In Package Manager select Install package by name. Enter `com.codomaster.unibugger` and `1.2.0`.
 
 With the OpenUPM CLI, run this from your project directory.
 
 ```sh
-openupm add com.codomaster.unibugger@1.1.0
+openupm add com.codomaster.unibugger@1.2.0
 ```
 
-Unity may show **Missing Signature** for the OpenUPM download of version 1.1.0. This release has no Unity package signature. Verify the registry, package name and version against the [package manifest](../package.json). To pin a commit, replace `main` in the Git URL with its hash.
+Unity may show **Missing Signature** for the OpenUPM download of version 1.2.0. This release has no Unity package signature. Verify the registry, package name and version against the [package manifest](../package.json). To pin a commit, replace `main` in the Git URL with its hash.
 
 Unity installs the UI Toolkit module and Mono.Cecil. The Editor uses Cecil for managed stripping. Reference only `Unibugger` from your own assembly definitions.
 
@@ -58,7 +58,7 @@ Open **Window → Unibugger → Settings**. Unity saves changes in `ProjectSetti
 - **Development Build** is on by default. It controls Players built with Unity’s Development Build flag.
 - **Release Build** is off by default. It controls every other Player. The two checkboxes are independent. Changing Managed Code Variant does not move a build between these categories.
 - **UNIBUGGER_FORCE** takes precedence. Add it to Player Settings → Scripting Define Symbols, the active Build Profile or `BuildPlayerOptions.extraScriptingDefines` for one build.
-- **Reset Panel Settings** resets the gesture, initial tab and log options. It leaves the build switches and define symbols alone.
+- **Reset Panel Settings** resets the gesture, initial tab, FPS counter and log options. It leaves the build switches and define symbols alone.
 
 Play Mode always has the panel. In an enabled Player, the build pipeline adds a host to the build copy of the first scene and preserves marked members for the linker. The original scenes stay unchanged. For disabled builds the pipeline removes `Unibugger.Runtime.dll` and skips the host. The small API assembly can remain so calls compile. Your own cheat code belongs to your game and may still ship. Use your own assembly constraints for code you must exclude.
 
@@ -78,6 +78,16 @@ Open **Window → Unibugger → Settings** before entering Play Mode.
 - **Target Size** accepts 32–120 panel points. **Tap Interval** accepts 0.2–1 second between taps and defaults to 0.45 seconds.
 - **Show Tap Target** marks the zone with three dots. **Open Cheats First** changes the initial tab from Logs to Cheats.
 - The panel follows safe-area changes and rotation. It leaves the game clock running. Tap **Close** to return to the game.
+
+## Monitor FPS
+
+1. Open the panel in the game and tap **FPS Off** next to **Close**. The button shows the average frame rate over the last half second.
+2. Tap **Close**. The reading stays on the right inside the safe area. Touches pass through to the game.
+3. To stop measuring, open any in-game tab and tap the button showing the frame rate.
+
+This choice lasts for the session, including scene changes. To see the counter at every launch, enable **Window → Unibugger → Settings → Performance → Show FPS on Start**. It defaults to off. Builds without the panel also exclude the counter.
+
+Unibugger divides the number of frames by elapsed real time. The reading keeps updating at `Time.timeScale = 0`. It never changes `Application.targetFrameRate`.
 
 ## Read an error
 
