@@ -78,6 +78,8 @@ Mark a static field, property or parameterless `void` method with `[Cheat]`. For
 
 Use `Group` to collect controls under a collapsible heading. Set `GroupOrder` once per group to arrange the headings and `Order` on each member to sort its controls. **Window → Unibugger → Cheats** uses the Unity Editor theme and standard fields.
 
+<img src="Documentation~/Images/EditorCheats.png" alt="Groups and native controls in the Unity Editor Cheats window" width="416">
+
 **Logs** shows the severity, time to the millisecond and up to two lines of each message. Tap a row or an error alert to open the message and available stack trace. Search and filter records, copy details or clear the local history. Unibugger sends no logs over the network.
 
 ## Remote Configs

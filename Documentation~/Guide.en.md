@@ -62,11 +62,11 @@ Open **Window → Unibugger → Settings**. Unity saves changes in `ProjectSetti
 
 Play Mode always has the panel. In an enabled Player, the build pipeline adds a host to the build copy of the first scene and preserves marked members for the linker. The original scenes stay unchanged. For disabled builds the pipeline removes `Unibugger.Runtime.dll` and skips the host. The small API assembly can remain so calls compile. Your own cheat code belongs to your game and may still ship. Use your own assembly constraints for code you must exclude.
 
+<img src="Images/Settings.png" alt="Unibugger Settings" width="400">
+
 ## Before distributing
 
 Anyone with access to an enabled build can use the panel. Remove `UNIBUGGER_FORCE` and turn off Release Build before shipping to players. Use a disposable save when trying reset or purchase actions.
-
-<img src="Images/Settings.png" alt="Unibugger Settings" width="400">
 
 ## Open the panel
 
@@ -130,6 +130,8 @@ The optional first argument sets the display name. **Group** places related cont
 
 Set `GroupOrder` on any one member to order the entire section. Lower numbers appear first. Groups default to 0. If members specify different values, the smallest nonzero value wins. Ties use the group name. Use `Order` to arrange controls within a group.
 
+<img src="Images/Cheats.png" alt="Grouped commands in Quick Start" width="260">
+
 ## Bind a scene object
 
 Save this example as `PlayerTools.cs` and add it to an active GameObject. Turn the component off and its controls disappear. For a plain class, register the object when it becomes available and unregister the same instance when you dispose of it.
@@ -168,6 +170,8 @@ Open **Window → Unibugger → Cheats**. Use the standard Unity search field, f
 
 Outside Play Mode static controls are disabled by default. Set `EditMode = true` only for an action safe to run in Edit Mode. If it changes assets or scenes, handle Undo in your Editor code.
 
+<img src="Images/EditorCheats.png" alt="Groups and native controls in the Unity Editor Cheats window" width="416">
+
 ## Remote Configs
 
 With [Unifetch](https://github.com/KurbanismailovZaur/Unifetch), use `configs.RegisterWithUnibugger()` from the `Unifetch.Unibugger` assembly. Dispose the returned handle before the client shuts down.
@@ -186,10 +190,10 @@ A new registration replaces the old one. Unregistering the previous instance lea
 - Select **Effective**, **Local**, **Fetched** or **Overrides**. Search by key, type or displayed layer value, ignoring case. Select a key to compare all layers. Enter a value and choose **Apply**. A failed `TryOverride` should explain the error and keep the previous value. **Remove override** returns to the underlying value.
 - In **Manage**, **Local only next launch** tells the provider to clear its fetched cache and skip network requests for one launch. **Clear fetched cache** and **Clear all overrides** are separate immediate actions after confirmation. They apply to all keys, including hidden rows.
 
+<img src="Images/RemoteConfigs.png" alt="Local and fetched values of a key" width="260">
+
 ## Integrate input
 
 Use `DebugPanel.OpenLogs()`, `OpenCheats()` or `Close()` on the main thread after startup. Check `DebugPanel.IsEnabled` before allocating a dedicated cheat object. `IsOpen` reports visibility. If gameplay polls raw input, skip gameplay commands when `DebugPanel.BlocksInput` is true. Before starting a gesture, check `DebugPanel.BlocksPointer(screenPosition)` with pixels measured from the bottom left. With the panel closed, this covers the bug icon, the visible FPS badge, the error alert and pointer capture during dragging.
 
 With Unity Input System, check the position where the touch began, such as `touchscreen.primaryTouch.startPosition.ReadValue()`. A fast swipe can leave the button before the first game update.
-
-<img src="Images/Cheats.png" alt="Cheats" width="260">
